@@ -1,0 +1,25 @@
+export type BookingStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'checked_in'
+  | 'checked_out'
+  | 'cancelled';
+
+export interface CreateBookingPayload {
+  roomId: string;
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  checkInDate: string;
+  checkOutDate: string;
+  guestsCount: number;
+  specialRequests?: string;
+}
+
+export interface Booking extends CreateBookingPayload {
+  id: string;
+  bookingReference: string;
+  totalAmount: number;
+  status: BookingStatus;
+  createdAt: string;
+}
