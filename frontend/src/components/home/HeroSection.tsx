@@ -78,8 +78,11 @@ export function HeroSection() {
           <Link href="#suites" className={`${buttonVariants({ variant: 'default', size: 'lg' })} hero-cta min-h-12 rounded-none border border-[#C6A15B] bg-[#C6A15B] px-6 text-[10px] uppercase tracking-[0.18em] text-[#080808] hover:bg-[#E4CC96]`}>
             Explore suites
           </Link>
-          <Link href="/booking" className="hero-secondary-cta inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline after:h-px after:w-7 after:bg-[#C6A15B] after:transition-all hover:after:w-10">
-            Book your stay
+          <Link
+            href="/booking"
+            className="hero-secondary-cta inline-flex min-h-11 items-center justify-center border border-[#C6A15B]/80 bg-[#080808]/30 px-5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#F4F0E8] no-underline transition-colors hover:border-[#E4CC96] hover:bg-[#C6A15B] hover:text-[#080808]"
+          >
+            Book now
           </Link>
         </div>
       </div>

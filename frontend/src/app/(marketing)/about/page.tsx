@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { AboutHero } from '@/components/About/AboutHero';
-import { AboutStory } from '@/components/About/AboutStory';
-import { AboutPrinciples } from '@/components/About/AboutPrinciples';
-import { AboutGallery } from '@/components/About/AboutGallery';
-import { AboutNote } from '@/components/About/AboutNote';
-import { AboutCta } from '@/components/About/AboutCta';
+import { AboutHero } from '@/components/about/AboutHero';
+import { AboutStory } from '@/components/about/AboutStory';
+import { AboutPrinciples } from '@/components/about/AboutPrinciples';
+import { AboutGallery } from '@/components/about/AboutGallery';
+import { AboutNote } from '@/components/about/AboutNote';
+import { AboutCta } from '@/components/about/AboutCta';
 
 export const metadata: Metadata = {
   title: 'About | Grace Suites',

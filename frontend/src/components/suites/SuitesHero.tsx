@@ -14,7 +14,7 @@ export function SuitesHero() {
       </h1>
       <p className="mt-6 max-w-[48ch] text-[15px] leading-7 text-muted-foreground">
         Every suite at Grace Suites has the same standard of comfort. They differ in space, layout
-        and view. {/* TODO */}
+        and view. 
       </p>
 
       <nav aria-label="Jump to a suite" className="mt-9 flex flex-wrap gap-x-8 gap-y-3">

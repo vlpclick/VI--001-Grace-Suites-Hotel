@@ -7,6 +7,7 @@ import { HowItWorks } from '@/components/booking/HowItWorks';
 import { SuitesPreview } from '@/components/booking/SuitesPreview';
 import { BookingFaq } from '@/components/booking/BookingFaq';
 import { ContactStrip } from '@/components/booking/ContactStrip';
+import { createReservation } from '@/components/reservation/actions';
 
 export const metadata: Metadata = {
   title: 'Reserve your stay | Grace Suites',
@@ -21,7 +22,7 @@ export default function BookingPage() {
       {/* The form card overlaps the hero photo */}
       <div id="reserve" className="relative z-10 -mt-40 scroll-mt-24 px-[5vw]">
         <Suspense fallback={null}>
-          <BookingForm />
+          <BookingForm onSubmit={createReservation} />
         </Suspense>
       </div>
 

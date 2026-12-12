@@ -1,8 +1,19 @@
+import type { Metadata } from 'next';
+import { GalleryHero } from '@/components/gallery/GalleryHero';
+import { GalleryBrowser } from '@/components/gallery/GalleryBrowser';
+import { GalleryCta } from '@/components/gallery/GalleryCta';
+
+export const metadata: Metadata = {
+  title: 'Gallery | Grace Suites',
+  description: 'Photos of the rooms, dining and spa at Grace Suites in Kanpur, Uttar Pradesh.',
+};
+
 export default function GalleryPage() {
   return (
-    <section>
-      <h1>Photo Gallery</h1>
-      <p>Explore the architecture, interiors, and views of Grace Suites Hotel.</p>
-    </section>
+    <main>
+      <GalleryHero />
+      <GalleryBrowser />
+      <GalleryCta />
+    </main>
   );
 }

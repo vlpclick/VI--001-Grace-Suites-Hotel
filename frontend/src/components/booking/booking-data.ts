@@ -1,21 +1,21 @@
-/* Single place for booking-page content. Replace every TODO with real details. */
+
 
 export const serif =
   'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 
 export const ROOM_IMAGE =
-  'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80'; // TODO: local /public image
+  'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1600&q=80'; 
 
-export const CHECK_IN_TIME = '2:00 pm'; // TODO
-export const CHECK_OUT_TIME = '11:00 am'; // TODO
+export const CHECK_IN_TIME = '2:00 pm'; 
+export const CHECK_OUT_TIME = '11:00 am';
 
 export const CONTACT = {
-  phone: '+91 00000 00000', // TODO
-  email: 'stay@example.com', // TODO
-  address: 'Kanpur, Uttar Pradesh', // TODO: full address + landmark
+  phone: '063910 00307',
+  email: 'info@hotelmvrgrand.com',
+  address: '127/4 MiG, W Block, Juhi Kalan, Saket Nagar, Kanpur, Uttar Pradesh 208014',
 };
 
-// TODO: real suites, real photos (one image per suite), real descriptions
+
 export const SUITES = [
   {
     name: 'Deluxe Suite',
@@ -38,7 +38,7 @@ export const SUITES = [
 ];
 export const SUITE_NAMES = SUITES.map((s) => s.name);
 
-// TODO: replace with your real policies
+
 export const FAQ = [
   {
     q: 'What are the check-in and check-out times?',

@@ -1,13 +1,16 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { DateRangePicker } from './DateRangePicker';
 import { SUITE_NAMES as SUITES, CHECK_IN_TIME, CHECK_OUT_TIME, ROOM_IMAGE } from './booking-data';
+import { hotelToday } from '@/components/reservation/policy';
 
 export type BookingRequest = {
   guestName: string;
@@ -30,10 +33,6 @@ const labelCls = 'text-[13px] font-normal text-muted-foreground';
 
 const serif = 'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 
-function toISO(d: Date) {
-  return d.toISOString().split('T')[0];
-}
-
 function nightsBetween(a: string, b: string) {
   if (!a || !b) return 0;
   const ms = new Date(b).getTime() - new Date(a).getTime();
@@ -44,33 +43,36 @@ export function BookingForm({
   onSubmit,
 }: {
   /** Send the request to your API / server action. Throw to show an error. */
-  onSubmit?: (data: BookingRequest) => Promise<void> | void;
+  onSubmit?: (
+    data: BookingRequest,
+  ) => Promise<{ reference?: string } | void> | { reference?: string } | void;
 }) {
   const presetSuite = useSearchParams().get('suite') ?? '';
-  const today = useMemo(() => toISO(new Date()), []);
+  const minDate = useMemo(hotelToday, []);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [submitted, setSubmitted] = useState<BookingRequest | null>(null);
+  const [reference, setReference] = useState('');
 
   const nights = nightsBetween(checkIn, checkOut);
 
-  // Check-out must be at least one day after check-in
-  const minCheckOut = useMemo(() => {
-    if (!checkIn) return today;
-    const d = new Date(checkIn);
-    d.setDate(d.getDate() + 1);
-    return toISO(d);
-  }, [checkIn, today]);
+  const [datesError, setDatesError] = useState('');
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!checkIn || !checkOut) {
+      setDatesError('Please choose your check-in and check-out dates.');
+      return;
+    }
+    setDatesError('');
     const fd = new FormData(e.currentTarget);
     const data = Object.fromEntries(fd.entries()) as unknown as BookingRequest;
 
     setStatus('sending');
     try {
-      await onSubmit?.(data);
+      const result = await onSubmit?.(data);
+      setReference(result && 'reference' in result && result.reference ? result.reference : '');
       setSubmitted(data);
       setStatus('sent');
     } catch {
@@ -119,12 +121,28 @@ export function BookingForm({
               {submitted.suite} and email you at{' '}
               <span className="text-foreground">{submitted.guestEmail}</span> to confirm.
             </p>
+            {reference && (
+              <div className="grid gap-1 border border-primary/45 px-5 py-4">
+                <p className="text-sm text-muted-foreground">Your reservation reference</p>
+                <p className={cn(serif, 'text-3xl tracking-[0.06em] text-[var(--grace-gold-light)]')}>{reference}</p>
+                <p className="text-sm text-muted-foreground">
+                  Keep this to check or cancel your reservation.{' '}
+                  <Link
+                    href={`/reservation?ref=${encodeURIComponent(reference)}`}
+                    className="text-primary underline decoration-primary/40 underline-offset-[6px]"
+                  >
+                    Manage this reservation
+                  </Link>
+                </p>
+              </div>
+            )}
             <Button
               type="button"
               variant="ghost"
               onClick={() => {
                 setStatus('idle');
                 setSubmitted(null);
+                setReference('');
                 setCheckIn('');
                 setCheckOut('');
               }}
@@ -150,39 +168,17 @@ export function BookingForm({
 
             <form onSubmit={handleSubmit} className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {/* Dates first: they decide everything else */}
-              <div className="grid gap-1">
-                <Label htmlFor="checkIn" className={labelCls}>
-                  Check-in
-                </Label>
-                <Input
-                  id="checkIn"
-                  name="checkIn"
-                  type="date"
-                  required
-                  min={today}
-                  value={checkIn}
-                  onChange={(e) => {
-                    setCheckIn(e.target.value);
-                    if (checkOut && e.target.value >= checkOut) setCheckOut('');
-                  }}
-                  className={cn(field, '[color-scheme:dark]')}
-                />
-              </div>
-              <div className="grid gap-1">
-                <Label htmlFor="checkOut" className={labelCls}>
-                  Check-out
-                </Label>
-                <Input
-                  id="checkOut"
-                  name="checkOut"
-                  type="date"
-                  required
-                  min={minCheckOut}
-                  value={checkOut}
-                  onChange={(e) => setCheckOut(e.target.value)}
-                  className={cn(field, '[color-scheme:dark]')}
-                />
-              </div>
+              <DateRangePicker
+                checkIn={checkIn}
+                checkOut={checkOut}
+                minDate={minDate}
+                error={datesError}
+                onChange={(ci, co) => {
+                  setCheckIn(ci);
+                  setCheckOut(co);
+                  if (ci && co) setDatesError('');
+                }}
+              />
 
               <div className="grid gap-1">
                 <Label htmlFor="suite" className={labelCls}>
