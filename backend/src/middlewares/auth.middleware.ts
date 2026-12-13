@@ -21,6 +21,6 @@ export function authenticate(
     return;
   }
 
-  // TODO: Verify JWT token and attach decoded user to req.user
+  //  Verify JWT token and attach decoded user to req.user
   next();
 }

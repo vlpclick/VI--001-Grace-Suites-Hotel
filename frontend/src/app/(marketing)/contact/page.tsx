@@ -5,6 +5,7 @@ import { ContactForm } from '@/components/contact/ContactForm';
 import { ContactMap } from '@/components/contact/ContactMap';
 import { GettingHere } from '@/components/contact/GettingHere';
 import { ContactCta } from '@/components/contact/ContactCta';
+import { submitContact } from './actions';
 
 export const metadata: Metadata = {
   title: 'Contact | Grace Suites',
@@ -19,7 +20,7 @@ export default function ContactPage() {
       <section className="px-[6vw]">
         <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
           <ContactDetails />
-          <ContactForm />
+          <ContactForm onSubmit={submitContact} />
         </div>
       </section>
 

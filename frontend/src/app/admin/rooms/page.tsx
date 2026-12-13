@@ -1,8 +1,17 @@
-export default function AdminRoomsPage() {
+import { PageHeader } from '@/components/admin/PageHeader';
+import { RatesEditor } from '@/components/admin/RatesEditor';
+import { ConsoleShell } from '@/components/admin/ConsoleShell';
+import { ratesStore } from '@/lib/admin/store';
+
+export const metadata = { title: 'Rooms & rates | Grace Suites console' };
+
+export default async function RoomsPage() {
   return (
-    <section>
-      <h1>Manage Rooms & Suites</h1>
-      <p>Update room rates, availability, and seasonal packages.</p>
-    </section>
+    <ConsoleShell>
+      <>
+      <PageHeader title="Rooms & rates" subtitle="Set what each suite costs and how many you sell." />
+      <RatesEditor initial={await ratesStore.list()} />
+      </>
+    </ConsoleShell>
   );
 }

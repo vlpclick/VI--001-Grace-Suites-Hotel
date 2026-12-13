@@ -62,6 +62,7 @@ VI--001-Grace-Suites-Hotel/
 2. Configure environment variables:
    - Copy `frontend/.env.example` to `frontend/.env.local`
    - Copy `backend/.env.example` to `backend/.env`
+   - Set `AUTH_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `frontend/.env.local` to enable the admin console at `/admin`
 3. Run development servers in separate terminals:
    ```bash
    npm run dev:backend
