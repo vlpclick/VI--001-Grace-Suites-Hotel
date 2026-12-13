@@ -60,24 +60,28 @@ export function Navbar() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link
+              href="/booking"
+              className={`${buttonVariants({ variant: 'default', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#C6A15B]/80 px-3 text-[10px] uppercase tracking-[0.16em] text-[#F4F0E8] sm:min-h-10 sm:px-5`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Book now
+            </Link>
+          </li>
+          <li>
+            <Link
+              href="/reservation"
+              className={`${buttonVariants({ variant: 'outline', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#E4CC96]/50 px-3 text-[10px] uppercase tracking-[0.12em] text-[#F4F0E8] sm:min-h-10 sm:px-4`}
+              aria-label="Manage or cancel your reservation"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              <span className="md:hidden">Manage</span>
+              <span className="hidden md:inline">My reservation</span>
+            </Link>
+          </li>
         </ul>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <Link
-            href="/booking"
-            className={`${buttonVariants({ variant: 'default', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#C6A15B]/80 px-3 text-[10px] uppercase tracking-[0.16em] text-[#F4F0E8] sm:min-h-10 sm:px-5`}
-            onClick={() => setIsMenuOpen(false)}
-          >
-            Book now
-          </Link>
-          <Link
-            href="/reservation"
-            className={`${buttonVariants({ variant: 'outline', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#E4CC96]/50 px-3 text-[10px] uppercase tracking-[0.12em] text-[#F4F0E8] sm:min-h-10 sm:px-4`}
-            aria-label="Manage or cancel your reservation"
-            onClick={() => setIsMenuOpen(false)}
-          >
-            <span className="md:hidden">Manage</span>
-            <span className="hidden md:inline">My reservation</span>
-          </Link>
+        <div className="flex shrink-0 items-center">
           <button
             type="button"
             className="relative z-[102] inline-flex h-9 w-9 items-center justify-center border border-[#E4CC96]/45 bg-transparent text-[#F4F0E8] lg:hidden"
