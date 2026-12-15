@@ -8,7 +8,7 @@ export function ConsoleShell({ children }: { children: ReactNode }) {
     <div className="relative min-h-svh">
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
-          className="admin-hero-image absolute inset-[-3%] bg-cover bg-[position:45%_center]"
+          className="admin-hero-image absolute inset-[-3%] bg-cover bg-[position:45%_center] opacity-[0.15] transition-opacity duration-500"
           style={{ backgroundImage: `url("${ROOM_IMAGE}")` }}
         />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(10_9_7/78%),rgb(10_9_7/62%)),linear-gradient(0deg,#0a0907,rgb(10_9_7/25%)_55%,rgb(10_9_7/55%)]" />

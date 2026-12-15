@@ -13,8 +13,7 @@ export function GalleryHero() {
         Gallery
       </h1>
       <p className="mt-6 max-w-[48ch] text-[15px] leading-7 text-muted-foreground">
-        The rooms, the table and the quiet corners of Grace Suites. Select any photo to see it
-        larger. 
+        Explore the suites and spaces at Grace Suites. Select any photo to see it larger.
       </p>
     </section>
   );

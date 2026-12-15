@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BedDouble, CalendarCheck, Crown, LayoutGrid, LogOut, MessageSquareText } from 'lucide-react';
+import { BedDouble, CalendarCheck, Crown, LayoutGrid, LogOut, MessageSquareText, Settings2 } from 'lucide-react';
 import { signOut } from '@/app/admin/login/actions';
 import { card, focusRing } from './ui';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,7 @@ const items = [
   { href: '/admin/leads', icon: MessageSquareText, label: 'Leads' },
   { href: '/admin/rooms', icon: BedDouble, label: 'Rooms & rates' },
   { href: '/admin/reservations', icon: CalendarCheck, label: 'Reservations' },
+  { href: '/admin/modules', icon: Settings2, label: 'More modules' },
 ];
 
 export function Sidebar() {
