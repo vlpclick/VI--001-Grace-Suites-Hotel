@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
-import { leadsStore } from '@/lib/admin/store';
+import { leadsStore } from '@/lib/admin/leads-store';
 import { allow } from '@/components/reservation/rate-limit';
 
 export async function submitContact(d: { name: string; email: string; phone: string; topic: string; message: string }) {

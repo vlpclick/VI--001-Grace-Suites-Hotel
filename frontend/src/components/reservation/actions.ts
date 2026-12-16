@@ -1,11 +1,13 @@
 'use server';
 
 import { headers } from 'next/headers';
-import { randomInt, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { store } from './store';
 import { allow } from './rate-limit';
 import { cancelEligibility, hotelToday, nightsBetween } from './policy';
 import type { ActionResult, PublicReservation, Reservation } from './types';
+import { createReservationRecord } from '@/lib/reservations/store';
+import type { PaymentMethod } from '@/lib/payment-methods';
 
 const NOT_FOUND =
   'We could not find a reservation with those details. Check the reference and email, then try again.';
@@ -54,17 +56,6 @@ function toPublic(r: Reservation): PublicReservation {
   };
 }
 
-const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O/1/I/L
-
-async function newReference() {
-  for (;;) {
-    let s = '';
-    for (let i = 0; i < 6; i++) s += ALPHABET[randomInt(ALPHABET.length)];
-    const ref = `GS-${s}`;
-    if (!(await store.exists(ref))) return ref;
-  }
-}
-
 /* ---------- actions ---------- */
 
 export async function lookupReservation(input: {
@@ -111,6 +102,7 @@ export async function createReservation(data: {
   guests: string;
   suite: string;
   specialRequests: string;
+  paymentMethod: PaymentMethod;
 }): Promise<{ reference: string }> {
   if (!allow(`create:${await clientKey()}`, 10)) throw new Error(TOO_MANY);
 
@@ -125,20 +117,16 @@ export async function createReservation(data: {
     data.checkOut > data.checkIn;
   if (!valid) throw new Error('Please check your details and dates.');
 
-  const reservation: Reservation = {
-    reference: await newReference(),
-    status: 'requested',
-    guestName: data.guestName.trim().slice(0, 120),
-    guestEmail: email.slice(0, 200),
-    guestPhone: String(data.guestPhone ?? '').slice(0, 30),
+  const reservation = await createReservationRecord({
+    guestName: String(data.guestName ?? ''),
+    guestEmail: email,
+    guestPhone: String(data.guestPhone ?? ''),
     checkIn: data.checkIn,
     checkOut: data.checkOut,
-    guests: Math.min(12, Math.max(1, Number(data.guests) || 1)),
-    suite: String(data.suite ?? '').slice(0, 80),
-    specialRequests: String(data.specialRequests ?? '').slice(0, 1000),
-    createdAt: new Date().toISOString(),
-  };
-  await store.save(reservation);
-  // TODO: email the guest their reference and notify your front desk
+    guests: Number(data.guests),
+    suite: String(data.suite ?? ''),
+    specialRequests: String(data.specialRequests ?? ''),
+    paymentMethod: data.paymentMethod,
+  });
   return { reference: reservation.reference };
 }

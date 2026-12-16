@@ -2,7 +2,9 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin/guard';
-import { LEAD_STATUSES, leadsStore, ratesStore, type LeadStatus, type Rate } from '@/lib/admin/store';
+import { LEAD_STATUSES, type LeadStatus } from '@/lib/admin/store';
+import { leadsStore } from '@/lib/admin/leads-store';
+import { ratesStore, type Rate } from '@/lib/admin/rates-store';
 import { MODULES, type Level, type Module } from '@/lib/admin/constants';
 import { moreStore, type Role, type Staff } from '@/lib/admin/more-store';
 import { store } from '@/lib/reservations/store';
@@ -25,25 +27,36 @@ export async function saveRates(next: Rate[]) {
   const existing = new Set((await ratesStore.list()).map((r) => r.suite));
   const existingNormalized = new Set([...existing].map((suite) => suite.toLocaleLowerCase()));
   const names = new Set<string>();
-  const clamp = (n: unknown, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(Number(n) || 0)));
   const clean: Rate[] = [];
   for (const r of next) {
     const suite = typeof r?.suite === 'string' ? r.suite.trim() : '';
     const normalized = suite.toLocaleLowerCase();
-    if (!suite || suite.length > 80 || /[\u0000-\u001f]/.test(suite)) {
-      return { ok: false, message: 'Room names must be between 1 and 80 characters.' };
+    if (!suite || suite.length > 80 || /[\u0000-\u001f]/.test(suite)) return { ok: false, message: 'Invalid room name.' };
+    if (names.has(normalized)) return { ok: false, message: 'Room names must be unique.' };
+    if (!existing.has(suite) || !existingNormalized.has(normalized)) {
+      return { ok: false, message: 'Only configured room categories can be edited.' };
     }
-    if (names.has(normalized) || (existingNormalized.has(normalized) && !existing.has(suite))) {
-      return { ok: false, message: 'Room names must be unique.' };
+    if (
+      !Number.isSafeInteger(r.singleRate) ||
+      r.singleRate < 0 ||
+      r.singleRate > 1_000_000 ||
+      !Number.isSafeInteger(r.doubleRate) ||
+      r.doubleRate < 0 ||
+      r.doubleRate > 1_000_000 ||
+      !Number.isSafeInteger(r.units) ||
+      r.units < 0 ||
+      r.units > 500 ||
+      typeof r.active !== 'boolean'
+    ) {
+      return { ok: false, message: 'Rates and room inventory must be valid non-negative whole numbers.' };
     }
     names.add(normalized);
     clean.push({
       suite,
-      base: clamp(r.base, 0, 1_000_000),
-      weekendPct: clamp(r.weekendPct, 0, 300),
-      units: clamp(r.units, 0, 500),
-      minNights: clamp(r.minNights, 1, 30),
-      active: !!r.active,
+      singleRate: r.singleRate,
+      doubleRate: r.doubleRate,
+      units: r.units,
+      active: r.active,
     });
   }
   await ratesStore.saveAll(clean);

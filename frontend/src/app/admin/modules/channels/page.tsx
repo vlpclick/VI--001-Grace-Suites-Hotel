@@ -3,7 +3,7 @@ import { ArrowUpRight, Building2, Globe2, Radio, Smartphone } from 'lucide-react
 import { ModulePage } from '@/components/admin/ModulePage';
 import { moduleButton, moduleCard, moduleMuted } from '@/components/admin/ui';
 import { moreStore } from '@/lib/admin/more-store';
-import { ratesStore } from '@/lib/admin/store';
+import { ratesStore } from '@/lib/admin/rates-store';
 import { store } from '@/lib/reservations/store';
 import { cn } from '@/lib/utils';
 
@@ -90,7 +90,7 @@ export default async function ChannelsPage() {
                           {available} available
                         </span>
                       </td>
-                      <td className="px-3 py-4 text-[#aaa398]">{rate.active ? `${money(rate.base)} / night` : 'Off sale'}</td>
+                      <td className="px-3 py-4 text-[#aaa398]">{rate.active ? `Single ${money(rate.singleRate)} · Double ${money(rate.doubleRate)}` : 'Off sale'}</td>
                       <td className={cn('px-3 py-4 text-xs font-medium', connected ? 'text-emerald-300' : 'text-[#8a8378]')}>{connected ? 'Channels synced' : 'No channel connected'}</td>
                     </tr>
                   );

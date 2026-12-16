@@ -1,3 +1,5 @@
+import type { PaymentMethod } from '@/lib/payment-methods';
+
 export type ReservationStatus = 'requested' | 'confirmed' | 'cancelled';
 
 /** The full record, as stored. Never send this object to the browser. */
@@ -11,6 +13,8 @@ export type Reservation = {
   checkOut: string; // YYYY-MM-DD
   guests: number;
   suite: string;
+  totalAmount: number;
+  paymentMethod: PaymentMethod;
   specialRequests: string;
   createdAt: string; // ISO timestamp
   cancelledAt?: string;

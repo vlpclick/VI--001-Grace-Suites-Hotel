@@ -1,4 +1,4 @@
-import { SUITE_LIST, serif } from './suites-data';
+import { serif, type Suite } from './suites-data';
 import { cn } from '@/lib/utils';
 
 const rows: { label: string; key: 'size' | 'bed' | 'sleeps' | 'view' }[] = [
@@ -8,7 +8,7 @@ const rows: { label: string; key: 'size' | 'bed' | 'sleeps' | 'view' }[] = [
   { label: 'View', key: 'view' },
 ];
 
-export function SuitesCompare() {
+export function SuitesCompare({ suites }: { suites: Suite[] }) {
   return (
     <section className="bg-card px-[6vw] py-[clamp(72px,9vw,120px)]">
       <div className="mx-auto max-w-5xl">
@@ -19,7 +19,7 @@ export function SuitesCompare() {
             <thead>
               <tr className="border-b border-primary/45">
                 <td className="py-4 pr-6" />
-                {SUITE_LIST.map((s) => (
+                {suites.map((s) => (
                   <th key={s.slug} scope="col" className={cn(serif, 'py-4 pr-6 text-xl font-normal')}>
                     {s.name}
                   </th>
@@ -32,7 +32,7 @@ export function SuitesCompare() {
                   <th scope="row" className="py-4 pr-6 font-normal text-muted-foreground">
                     {r.label}
                   </th>
-                  {SUITE_LIST.map((s) => (
+                  {suites.map((s) => (
                     <td key={s.slug} className="py-4 pr-6 text-foreground">
                       {s[r.key]}
                     </td>

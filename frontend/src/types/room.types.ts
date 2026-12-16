@@ -1,8 +1,7 @@
 export type RoomType =
-  | 'deluxe'
-  | 'executive_suite'
-  | 'presidential_suite'
-  | 'penthouse';
+  | 'executive_premium'
+  | 'president_premium'
+  | 'deluxe';
 
 export interface Room {
   id: string;
@@ -11,6 +10,8 @@ export interface Room {
   type: RoomType;
   description: string;
   pricePerNight: number;
+  singleRate?: number;
+  doubleRate?: number;
   maxGuests: number;
   sizeSqFt: number;
   amenities: string[];

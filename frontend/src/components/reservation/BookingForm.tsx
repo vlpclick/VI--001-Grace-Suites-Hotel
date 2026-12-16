@@ -8,7 +8,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { SUITE_NAMES as SUITES, CHECK_IN_TIME, CHECK_OUT_TIME, ROOM_IMAGE } from '@/components/booking/booking-data';
+import {
+  ACCEPTED_PAYMENT_METHODS,
+  SUITES,
+  CHECK_IN_TIME,
+  CHECK_OUT_TIME,
+  ROOM_IMAGE,
+  type BookingPaymentMethod,
+} from '@/components/booking/booking-data';
 
 export type BookingRequest = {
   guestName: string;
@@ -19,6 +26,7 @@ export type BookingRequest = {
   guests: string;
   suite: string;
   specialRequests: string;
+  paymentMethod: BookingPaymentMethod;
 };
 
 /* Shared field styling: underline only, gold on focus */
@@ -209,13 +217,13 @@ export function BookingForm({
                 <Label htmlFor="suite" className={labelCls}>
                   Suite
                 </Label>
-                <select id="suite" name="suite" required defaultValue={SUITES.includes(presetSuite) ? presetSuite : ''} className={cn(field, 'cursor-pointer')}>
+                <select id="suite" name="suite" required defaultValue={SUITES.some((suite) => suite.name === presetSuite) ? presetSuite : ''} className={cn(field, 'cursor-pointer')}>
                   <option value="" disabled className="bg-[#120e0b]">
                     Select a suite
                   </option>
                   {SUITES.map((s) => (
-                    <option key={s} value={s} className="bg-[#120e0b]">
-                      {s}
+                    <option key={s.name} value={s.name} className="bg-[#120e0b]">
+                      {s.name} — ₹{s.singleRate.toLocaleString('en-IN')} single / ₹{s.doubleRate.toLocaleString('en-IN')} double
                     </option>
                   ))}
                 </select>
@@ -225,12 +233,24 @@ export function BookingForm({
                   Guests
                 </Label>
                 <select id="guests" name="guests" defaultValue="2" className={cn(field, 'cursor-pointer')}>
-                  {[1, 2, 3, 4, 5, 6].map((n) => (
+                  {[1, 2].map((n) => (
                     <option key={n} value={n} className="bg-[#120e0b]">
                       {n} {n === 1 ? 'guest' : 'guests'}
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="grid gap-1 sm:col-span-2">
+                <Label htmlFor="paymentMethod" className={labelCls}>Preferred payment method</Label>
+                <select id="paymentMethod" name="paymentMethod" defaultValue="PAY_AT_HOTEL" className={cn(field, 'cursor-pointer')}>
+                  {ACCEPTED_PAYMENT_METHODS.map((method) => (
+                    <option key={method.value} value={method.value} className="bg-[#120e0b]">
+                      {method.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-muted-foreground">Your preference is recorded. No online payment is processed now.</p>
               </div>
 
               <div className="grid gap-1 sm:col-span-2">

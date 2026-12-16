@@ -1,15 +1,18 @@
-/* Single source of truth for the suites. Used by the Suites page AND the booking form.
-   Everything marked TODO is placeholder content I wrote: replace it with your real rooms. */
+import roomCatalog from '@/data/room-catalog.json';
 
 export const serif =
   'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 
-const room =
+const roomImage =
   'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1400&q=80'; // TODO: one real photo per suite in /public
 
 export type Suite = {
   slug: string;
   name: string;
+  singleRate: number;
+  doubleRate: number;
+  active: boolean;
+  blurb: string;
   tagline: string;
   description: string;
   size: string;
@@ -21,50 +24,47 @@ export type Suite = {
   position: string;
 };
 
-export const SUITE_LIST: Suite[] = [
-  {
-    slug: 'deluxe',
-    name: 'Deluxe Suite',
-    tagline: 'Garden-facing room with a walnut writing desk.',
-    description:
-      'Describe the room as a guest would find it: the light in the morning, the bed, the view. Two or three honest sentences are better than a long list of adjectives.',
-    size: '28 m²',
-    bed: 'King bed',
-    sleeps: '2 guests',
-    view: 'Garden',
-    features: ['Writing desk', 'Walk-in shower', 'Garden-facing windows'],
-    image: room,
-    position: '30% center',
-  },
-  {
-    slug: 'premier',
-    name: 'Premier Suite',
-    tagline: 'More space to settle in, with a private sitting area.',
-    description:
-      'Say what makes this suite different from the Deluxe: extra space, a better view, a separate seating area. Guests compare, so make the difference clear.',
-    size: '38 m²',
-    bed: 'King bed',
-    sleeps: '2 guests',
-    view: 'Garden and courtyard',
-    features: ['Sitting area', 'Bathtub', 'Courtyard views'],
-    image: room,
-    position: '60% center',
-  },
-  {
-    slug: 'family',
-    name: 'Family Suite',
-    tagline: 'Room for the whole family, with extra beds on request.',
-    description:
-      'Explain how the suite works for families: sleeping arrangements, space for luggage, anything for children. Be specific about what is included.',
-    size: '48 m²',
-    bed: 'King bed and two single beds',
-    sleeps: '4 guests',
-    view: 'Garden',
-    features: ['Two bedrooms or one large room', 'Extra beds on request', 'Space for luggage'],
-    image: room,
-    position: '85% center',
-  },
-];
+export function createSuiteList(
+  rates?: readonly {
+    name: string;
+    singleRate: number;
+    doubleRate: number;
+    isActive?: boolean;
+  }[],
+): Suite[] {
+  const ratesByName = new Map(rates?.map((rate) => [rate.name, rate]));
+
+  return roomCatalog.map((room, index) => {
+    const persistedRate = ratesByName.get(room.name);
+    if (rates && !persistedRate) {
+      throw new Error(`Room rate is missing for "${room.name}". Run the database seed script.`);
+    }
+
+    const singleRate = persistedRate?.singleRate ?? room.singleRate;
+    const doubleRate = persistedRate?.doubleRate ?? room.doubleRate;
+    const rateDescription = `Single ₹${singleRate.toLocaleString('en-IN')} · Double ₹${doubleRate.toLocaleString('en-IN')} per night.`;
+
+    return {
+      slug: room.slug,
+      name: room.name,
+      singleRate,
+      doubleRate,
+      active: persistedRate?.isActive ?? true,
+      blurb: rateDescription,
+      tagline: rateDescription,
+      description: room.description,
+      size: room.sizeSqFt ? `${room.sizeSqFt} sq ft` : 'Please contact us for room details.',
+      bed: 'Please contact us for bed configuration.',
+      sleeps: `Up to ${room.maxGuests} guests`,
+      view: 'Please contact us for view details.',
+      features: room.amenities,
+      image: room.images[0] ?? roomImage,
+      position: ['30% center', '60% center', '85% center'][index] ?? 'center',
+    };
+  });
+}
+
+export const SUITE_LIST = createSuiteList();
 
 // TODO: real amenities
 export const INCLUDED = [

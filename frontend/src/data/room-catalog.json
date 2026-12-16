@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "executive-premium-room",
+    "name": "Executive Premium Room",
+    "type": "executive_premium",
+    "description": "Executive premium accommodation at Grace Suites Hotel.",
+    "singleRate": 5500,
+    "doubleRate": 6500,
+    "maxGuests": 2,
+    "sizeSqFt": 0,
+    "amenities": [],
+    "images": [],
+    "inventoryEnv": "ROOM_EXECUTIVE_PREMIUM_INVENTORY"
+  },
+  {
+    "slug": "president-premium-room",
+    "name": "President Premium Room",
+    "type": "president_premium",
+    "description": "President premium accommodation at Grace Suites Hotel.",
+    "singleRate": 4500,
+    "doubleRate": 5000,
+    "maxGuests": 2,
+    "sizeSqFt": 0,
+    "amenities": [],
+    "images": [],
+    "inventoryEnv": "ROOM_PRESIDENT_PREMIUM_INVENTORY"
+  },
+  {
+    "slug": "deluxe-room",
+    "name": "Deluxe Room",
+    "type": "deluxe",
+    "description": "Deluxe accommodation at Grace Suites Hotel.",
+    "singleRate": 3500,
+    "doubleRate": 4000,
+    "maxGuests": 2,
+    "sizeSqFt": 0,
+    "amenities": [],
+    "images": [],
+    "inventoryEnv": "ROOM_DELUXE_INVENTORY"
+  }
+]

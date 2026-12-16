@@ -13,7 +13,8 @@ import { CHECK_IN_TIME, CHECK_OUT_TIME, ROOM_IMAGE } from '@/components/booking/
 import { SUITE_LIST } from '@/components/suites/suites-data';
 import { CancelPanel } from './CancelPanel';
 import { downloadCalendarFile } from './ics';
-import { cn } from '@/lib/utils';
+import { cn, formatCurrency } from '@/lib/utils';
+import { PAYMENT_METHOD_OPTIONS } from '@/lib/payment-methods';
 
 const serif = 'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -265,6 +266,16 @@ export function ReservationView({
                     <dd className={cn(serif, 'mt-1 text-xl')}>{r.specialRequests}</dd>
                   </div>
                 )}
+                <div>
+                  <dt className="text-sm text-muted-foreground">Estimated total</dt>
+                  <dd className={cn(serif, 'mt-1 text-xl')}>{formatCurrency(r.totalAmount)}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">Preferred payment method</dt>
+                  <dd className={cn(serif, 'mt-1 text-xl')}>
+                    {PAYMENT_METHOD_OPTIONS.find((method) => method.value === r.paymentMethod)?.label ?? 'Pay at the hotel'}
+                  </dd>
+                </div>
               </dl>
             </div>
 

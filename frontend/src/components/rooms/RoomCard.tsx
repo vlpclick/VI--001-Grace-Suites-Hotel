@@ -29,9 +29,18 @@ export function RoomCard({ room }: RoomCardProps) {
         <CardDescription>{room.description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <p className="text-base font-semibold">
-          {formatCurrency(room.pricePerNight)} <span className="text-sm font-normal text-muted-foreground">/ night</span>
-        </p>
+        <div className="grid gap-1 text-sm">
+          <p>
+            Single: <span className="font-semibold">{formatCurrency(room.singleRate ?? room.pricePerNight)}</span>
+            <span className="text-muted-foreground"> / night</span>
+          </p>
+          {room.doubleRate !== undefined && (
+            <p>
+              Double: <span className="font-semibold">{formatCurrency(room.doubleRate)}</span>
+              <span className="text-muted-foreground"> / night</span>
+            </p>
+          )}
+        </div>
       </CardContent>
       <CardFooter>
         <Link href={`/rooms/${room.slug}`} className={buttonVariants({ variant: 'default' })}>

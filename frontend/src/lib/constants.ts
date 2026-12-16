@@ -2,7 +2,7 @@ export const SITE_CONFIG = {
   name: 'GRACE SUITES',
   tagline: 'Where Luxury Meets Comfort.',
   location: 'Kanpur, Uttar Pradesh',
-  apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5000/api/v1',
+  apiBaseUrl: '/api/v1',
 };
 
 export const NAV_LINKS = [

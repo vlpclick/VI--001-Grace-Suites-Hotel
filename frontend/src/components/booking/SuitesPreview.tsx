@@ -2,10 +2,8 @@
 
 import { useRef } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { SUITES, serif } from '@/components/booking/booking-data';
+import { serif, type Suite } from '@/components/suites/suites-data';
 import { cn } from '@/lib/utils';
-
-type Suite = (typeof SUITES)[number];
 
 /** Picks the suite in the form and scrolls up to it. */
 function chooseSuite(name: string) {
@@ -62,7 +60,7 @@ function SuiteCard({ suite, index }: { suite: Suite; index: number }) {
   );
 }
 
-export function SuitesPreview() {
+export function SuitesPreview({ suites }: { suites: Suite[] }) {
   return (
     <section className="px-[6vw] py-[clamp(72px,9vw,120px)]">
       <div className="mx-auto max-w-6xl">
@@ -73,7 +71,7 @@ export function SuitesPreview() {
           Pick one below and we will fill it into the form for you.
         </p>
         <ul className="mt-14 grid gap-12 md:grid-cols-3 md:gap-8">
-          {SUITES.map((s, i) => (
+          {suites.map((s, i) => (
             <SuiteCard key={s.name} suite={s} index={i} />
           ))}
         </ul>

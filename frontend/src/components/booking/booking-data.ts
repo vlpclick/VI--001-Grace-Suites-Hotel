@@ -1,5 +1,8 @@
 
 
+import { PAYMENT_METHOD_OPTIONS } from '@/lib/payment-methods';
+import roomCatalog from '@/data/room-catalog.json';
+
 export const serif =
   'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 
@@ -16,27 +19,21 @@ export const CONTACT = {
 };
 
 
-export const SUITES = [
-  {
-    name: 'Deluxe Suite',
-    blurb: 'Garden-facing room with a walnut writing desk and a king bed.',
+export const SUITES = roomCatalog.map((room, index) => {
+  const positions = ['30% center', '60% center', '85% center'];
+  return {
+    name: room.name,
+    blurb: `Single ₹${room.singleRate.toLocaleString('en-IN')} per night · Double ₹${room.doubleRate.toLocaleString('en-IN')} per night.`,
+    singleRate: room.singleRate,
+    doubleRate: room.doubleRate,
     image: ROOM_IMAGE,
-    position: '30% center',
-  },
-  {
-    name: 'Premier Suite',
-    blurb: 'More space to settle in, with a private sitting area.',
-    image: ROOM_IMAGE,
-    position: '60% center',
-  },
-  {
-    name: 'Family Suite',
-    blurb: 'Room for the whole family, with extra beds on request.',
-    image: ROOM_IMAGE,
-    position: '85% center',
-  },
-];
+    position: positions[index] ?? 'center',
+  };
+});
 export const SUITE_NAMES = SUITES.map((s) => s.name);
+
+export const ACCEPTED_PAYMENT_METHODS = PAYMENT_METHOD_OPTIONS;
+export type BookingPaymentMethod = (typeof PAYMENT_METHOD_OPTIONS)[number]['value'];
 
 
 export const FAQ = [
@@ -54,6 +51,6 @@ export const FAQ = [
   },
   {
     q: 'How do I pay?',
-    a: 'Explain when payment is due and which methods you accept. Nothing is charged when you send the request form.',
+    a: 'We accept PhonePe, Google Pay, Paytm, UPI, credit and debit cards, RTGS/NEFT transfers, and other digital payments. You may also pay directly at the hotel. No payment is processed when you send a reservation request.',
   },
 ];

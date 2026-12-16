@@ -1,7 +1,7 @@
 import { PageHeader } from '@/components/admin/PageHeader';
 import { LeadsTable } from '@/components/admin/LeadsTable';
 import { ConsoleShell } from '@/components/admin/ConsoleShell';
-import { leadsStore } from '@/lib/admin/store';
+import { leadsStore } from '@/lib/admin/leads-store';
 
 export const metadata = { title: 'Leads | Grace Suites console' };
 

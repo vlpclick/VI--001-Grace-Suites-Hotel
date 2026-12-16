@@ -1,7 +1,7 @@
-import { SUITE_LIST, serif } from './suites-data';
+import { serif, type Suite } from './suites-data';
 import { cn } from '@/lib/utils';
 
-export function SuitesHero() {
+export function SuitesHero({ suites }: { suites: Suite[] }) {
   return (
     <section className="mx-auto max-w-6xl px-[6vw] pt-[clamp(56px,8vw,112px)] pb-[clamp(48px,6vw,88px)]">
       <h1
@@ -18,7 +18,7 @@ export function SuitesHero() {
       </p>
 
       <nav aria-label="Jump to a suite" className="mt-9 flex flex-wrap gap-x-8 gap-y-3">
-        {SUITE_LIST.map((s) => (
+        {suites.map((s) => (
           <a
             key={s.slug}
             href={`#${s.slug}`}

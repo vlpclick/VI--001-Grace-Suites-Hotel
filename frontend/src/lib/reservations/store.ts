@@ -1,64 +1,217 @@
-import type { Reservation } from '@/components/reservation/types';
+import {
+  PaymentMethod as PrismaPaymentMethod,
+  PaymentStatus,
+  ReservationStatus as PrismaReservationStatus,
+  type Prisma,
+} from '@prisma/client';
+import { randomUUID } from 'node:crypto';
+import { hotelToday, nightsBetween } from '@/components/reservation/policy';
+import { isPaymentMethod, type PaymentMethod } from '@/lib/payment-methods';
+import { prisma } from '@/lib/prisma';
+import type { Reservation, ReservationStatus } from '@/components/reservation/types';
 
-/* DEMO STORE: reservations live in server memory and disappear on restart or redeploy.
-   Replace the three methods below with your database (Prisma, Drizzle, Supabase, etc.).
-   Nothing else in the app needs to change. */
+type StoredBooking = Prisma.BookingGetPayload<{
+  include: { room: true; payment: true };
+}>;
 
-const g = globalThis as unknown as { __graceReservations?: Map<string, Reservation> };
+const paymentMethodToPrisma: Record<PaymentMethod, PrismaPaymentMethod> = {
+  PAY_AT_HOTEL: PrismaPaymentMethod.PAY_AT_HOTEL,
+  PHONEPE: PrismaPaymentMethod.PHONEPE,
+  GOOGLE_PAY: PrismaPaymentMethod.GOOGLE_PAY,
+  PAYTM: PrismaPaymentMethod.PAYTM,
+  UPI: PrismaPaymentMethod.UPI,
+  CREDIT_CARD: PrismaPaymentMethod.CREDIT_CARD,
+  DEBIT_CARD: PrismaPaymentMethod.DEBIT_CARD,
+  BANK_TRANSFER: PrismaPaymentMethod.BANK_TRANSFER,
+  ONLINE_GATEWAY: PrismaPaymentMethod.ONLINE_GATEWAY,
+  OTHER: PrismaPaymentMethod.OTHER,
+};
 
-function dayOffset(n: number) {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
+const paymentMethodFromPrisma: Record<PrismaPaymentMethod, PaymentMethod> = {
+  [PrismaPaymentMethod.PAY_AT_HOTEL]: 'PAY_AT_HOTEL',
+  [PrismaPaymentMethod.PHONEPE]: 'PHONEPE',
+  [PrismaPaymentMethod.GOOGLE_PAY]: 'GOOGLE_PAY',
+  [PrismaPaymentMethod.PAYTM]: 'PAYTM',
+  [PrismaPaymentMethod.UPI]: 'UPI',
+  [PrismaPaymentMethod.CREDIT_CARD]: 'CREDIT_CARD',
+  [PrismaPaymentMethod.DEBIT_CARD]: 'DEBIT_CARD',
+  [PrismaPaymentMethod.BANK_TRANSFER]: 'BANK_TRANSFER',
+  [PrismaPaymentMethod.ONLINE_GATEWAY]: 'ONLINE_GATEWAY',
+  [PrismaPaymentMethod.OTHER]: 'OTHER',
+};
+
+const statusToPrisma: Record<ReservationStatus, PrismaReservationStatus> = {
+  requested: PrismaReservationStatus.REQUESTED,
+  confirmed: PrismaReservationStatus.CONFIRMED,
+  cancelled: PrismaReservationStatus.CANCELLED,
+};
+
+const statusFromPrisma: Record<PrismaReservationStatus, ReservationStatus> = {
+  [PrismaReservationStatus.REQUESTED]: 'requested',
+  [PrismaReservationStatus.CONFIRMED]: 'confirmed',
+  [PrismaReservationStatus.CANCELLED]: 'cancelled',
+};
+
+export class ReservationStoreError extends Error {
+  constructor(
+    message: string,
+    public readonly statusCode: number,
+  ) {
+    super(message);
+    this.name = 'ReservationStoreError';
+  }
 }
 
-function seed() {
-  const m = new Map<string, Reservation>();
-  // TODO: delete this demo record before going live
-  m.set('GS-DEMO01', {
-    reference: 'GS-DEMO01',
-    status: 'confirmed',
-    guestName: 'Demo Guest',
-    guestEmail: 'demo@example.com',
-    guestPhone: '+91 98765 43210',
-    checkIn: dayOffset(20),
-    checkOut: dayOffset(23),
-    guests: 2,
-    suite: 'Deluxe Suite',
-    specialRequests: 'Late check-in',
-    createdAt: new Date().toISOString(),
-  });
-  m.set('GS-4NQ7TH', {
-    reference: 'GS-4NQ7TH', status: 'requested', guestName: 'Priya Nair', guestEmail: 'priya@example.com', guestPhone: '+91 99001 22334',
-    checkIn: dayOffset(6), checkOut: dayOffset(8), guests: 2, suite: 'Premier Suite', specialRequests: 'Quiet room, please',
-    createdAt: new Date(Date.now() - 3 * 3_600_000).toISOString(),
-  });
-  m.set('GS-8WX2KD', {
-    reference: 'GS-8WX2KD', status: 'confirmed', guestName: 'Arjun Singh', guestEmail: 'arjun@example.com', guestPhone: '+91 98111 22000',
-    checkIn: dayOffset(0), checkOut: dayOffset(2), guests: 3, suite: 'Family Suite', specialRequests: '',
-    createdAt: new Date(Date.now() - 4 * 86_400_000).toISOString(),
-  });
-  m.set('GS-5BM6RC', {
-    reference: 'GS-5BM6RC', status: 'cancelled', guestName: 'Meera Kapoor', guestEmail: 'meera@example.com', guestPhone: '+91 97000 11122',
-    checkIn: dayOffset(12), checkOut: dayOffset(14), guests: 2, suite: 'Deluxe Suite', specialRequests: '',
-    createdAt: new Date(Date.now() - 6 * 86_400_000).toISOString(), cancelledAt: new Date().toISOString(), cancelReason: 'My plans changed',
-  });
-  return m;
+function mapBooking(booking: StoredBooking): Reservation {
+  return {
+    reference: booking.reference,
+    status: statusFromPrisma[booking.status],
+    guestName: booking.guestName,
+    guestEmail: booking.guestEmail,
+    guestPhone: booking.guestPhone,
+    checkIn: booking.checkInDate.toISOString().slice(0, 10),
+    checkOut: booking.checkOutDate.toISOString().slice(0, 10),
+    guests: booking.guestsCount,
+    suite: booking.room.name,
+    totalAmount: Number(booking.totalAmount),
+    paymentMethod: paymentMethodFromPrisma[booking.payment?.method ?? PrismaPaymentMethod.PAY_AT_HOTEL],
+    specialRequests: booking.specialRequests,
+    createdAt: booking.createdAt.toISOString(),
+    ...(booking.cancelledAt ? { cancelledAt: booking.cancelledAt.toISOString() } : {}),
+    ...(booking.cancelReason ? { cancelReason: booking.cancelReason } : {}),
+  };
 }
 
-const db = (g.__graceReservations ??= seed());
+function isValidDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export async function createReservationRecord(input: {
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+  suite: string;
+  specialRequests: string;
+  paymentMethod: PaymentMethod;
+}): Promise<Reservation> {
+  const guestName = input.guestName.trim().slice(0, 120);
+  const guestEmail = input.guestEmail.trim().toLowerCase().slice(0, 200);
+  const guestPhone = input.guestPhone.trim().slice(0, 30);
+  const suite = input.suite.trim();
+  const specialRequests = input.specialRequests.trim().slice(0, 1000);
+
+  if (
+    guestName.length < 2 ||
+    !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(guestEmail) ||
+    !guestPhone ||
+    suite.length < 1 ||
+    !isValidDate(input.checkIn) ||
+    !isValidDate(input.checkOut) ||
+    input.checkIn < hotelToday() ||
+    input.checkOut <= input.checkIn
+  ) {
+    throw new ReservationStoreError('Please check your details and dates.', 400);
+  }
+  if (input.guests !== 1 && input.guests !== 2) {
+    throw new ReservationStoreError('Choose a single or double occupancy rate.', 400);
+  }
+  if (!isPaymentMethod(input.paymentMethod)) {
+    throw new ReservationStoreError('Choose a valid payment method.', 400);
+  }
+
+  const reference = `GS-${randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}`;
+  const checkInDate = new Date(`${input.checkIn}T00:00:00.000Z`);
+  const checkOutDate = new Date(`${input.checkOut}T00:00:00.000Z`);
+
+  return prisma.$transaction(async (tx) => {
+    const room = await tx.room.findFirst({ where: { name: suite, isActive: true } });
+    if (!room) {
+      throw new ReservationStoreError('The selected room type is not available.', 404);
+    }
+    if (input.guests > room.maxGuests) {
+      throw new ReservationStoreError('The selected room does not support that guest count.', 400);
+    }
+
+    await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${room.id} FOR UPDATE`;
+
+    const overlappingReservations = await tx.booking.count({
+      where: {
+        roomId: room.id,
+        status: { not: PrismaReservationStatus.CANCELLED },
+        checkInDate: { lt: checkOutDate },
+        checkOutDate: { gt: checkInDate },
+      },
+    });
+    if (overlappingReservations >= room.inventoryCount) {
+      throw new ReservationStoreError('No rooms of this type are available for those dates.', 409);
+    }
+
+    const nights = nightsBetween(input.checkIn, input.checkOut);
+    const nightlyRate = input.guests === 1 ? room.singleRate : room.doubleRate;
+    const totalAmount = nightlyRate * nights;
+    const booking = await tx.booking.create({
+      data: {
+        reference,
+        roomId: room.id,
+        guestName,
+        guestEmail,
+        guestPhone,
+        checkInDate,
+        checkOutDate,
+        guestsCount: input.guests,
+        totalAmount,
+        status: PrismaReservationStatus.REQUESTED,
+        specialRequests,
+        payment: {
+          create: {
+            amount: totalAmount,
+            currency: 'INR',
+            method: paymentMethodToPrisma[input.paymentMethod],
+            status: PaymentStatus.PENDING,
+          },
+        },
+      },
+      include: { room: true, payment: true },
+    });
+
+    return mapBooking(booking);
+  });
+}
 
 export const store = {
   async get(reference: string): Promise<Reservation | null> {
-    return db.get(reference) ?? null;
+    const booking = await prisma.booking.findUnique({
+      where: { reference },
+      include: { room: true, payment: true },
+    });
+    return booking ? mapBooking(booking) : null;
   },
-  async save(r: Reservation): Promise<void> {
-    db.set(r.reference, r);
+
+  async save(reservation: Reservation): Promise<void> {
+    await prisma.booking.update({
+      where: { reference: reservation.reference },
+      data: {
+        status: statusToPrisma[reservation.status],
+        cancelledAt: reservation.cancelledAt ? new Date(reservation.cancelledAt) : null,
+        cancelReason: reservation.cancelReason ?? null,
+      },
+    });
   },
+
   async list(): Promise<Reservation[]> {
-    return [...db.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const bookings = await prisma.booking.findMany({
+      include: { room: true, payment: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    return bookings.map(mapBooking);
   },
+
   async exists(reference: string): Promise<boolean> {
-    return db.has(reference);
+    return (await prisma.booking.count({ where: { reference } })) > 0;
   },
 };

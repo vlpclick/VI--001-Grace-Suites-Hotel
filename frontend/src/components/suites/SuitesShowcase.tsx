@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { SUITE_LIST, serif, type Suite } from './suites-data';
+import { serif, type Suite } from './suites-data';
 import { cn } from '@/lib/utils';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -76,17 +76,17 @@ function SuiteItem({
 }
 
 /** One photo stays pinned while the suites scroll past; it changes as each suite reaches the middle. */
-export function SuitesShowcase() {
+export function SuitesShowcase({ suites }: { suites: Suite[] }) {
   const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
-  const current = SUITE_LIST[active];
+  const current = suites[active];
 
   return (
     <section className="px-[6vw] pb-[clamp(48px,6vw,96px)]">
       <div className="mx-auto grid max-w-6xl gap-16 md:grid-cols-2">
         <div aria-hidden className="hidden md:block">
           <div className="sticky top-24 h-[calc(100svh-8rem)] overflow-hidden border border-primary/45">
-            {SUITE_LIST.map((s, i) => (
+            {suites.map((s, i) => (
               <motion.div
                 key={s.slug}
                 initial={false}
@@ -113,7 +113,7 @@ export function SuitesShowcase() {
         </div>
 
         <ol>
-          {SUITE_LIST.map((s, i) => (
+          {suites.map((s, i) => (
             <SuiteItem key={s.slug} suite={s} index={i} onActive={setActive} />
           ))}
         </ol>

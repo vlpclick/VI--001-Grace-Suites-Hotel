@@ -1,3 +1,5 @@
+import type { PaymentMethod } from '@/lib/payment-methods';
+
 export type BookingStatus =
   | 'pending'
   | 'confirmed'
@@ -14,6 +16,7 @@ export interface CreateBookingPayload {
   checkOutDate: string;
   guestsCount: number;
   specialRequests?: string;
+  paymentMethod?: PaymentMethod;
 }
 
 export interface Booking extends CreateBookingPayload {

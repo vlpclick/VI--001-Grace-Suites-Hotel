@@ -1,23 +1,19 @@
 import { ModulePage } from '@/components/admin/ModulePage';
 import { GuestHistoryTable, type GuestRow } from '@/components/admin/GuestHistoryTable';
-import { ratesStore } from '@/lib/admin/store';
 import { moreStore } from '@/lib/admin/more-store';
 import { store } from '@/lib/reservations/store';
-import { nightsBetween } from '@/components/reservation/policy';
 import type { Reservation } from '@/components/reservation/types';
 
 export const metadata = { title: 'Guest history | Grace Suites console' };
 
 export default async function GuestHistoryPage() {
-  const [reservations, rates, guestMeta] = await Promise.all([store.list(), ratesStore.list(), moreStore.guestMeta()]);
+  const [reservations, guestMeta] = await Promise.all([store.list(), moreStore.guestMeta()]);
   const guestsByEmail = new Map<string, GuestRow>();
-  const ratesBySuite = new Map(rates.map((rate) => [rate.suite, rate.base]));
 
   reservations.filter((reservation) => reservation.status !== 'cancelled').forEach((reservation: Reservation) => {
     const email = reservation.guestEmail.toLocaleLowerCase();
     const existing = guestsByEmail.get(email);
-    const nights = nightsBetween(reservation.checkIn, reservation.checkOut);
-    const spent = (ratesBySuite.get(reservation.suite) ?? 0) * nights;
+    const spent = reservation.totalAmount;
     if (existing) {
       existing.stays += 1;
       existing.spent += spent;

@@ -1,16 +1,15 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
-import { Plus } from 'lucide-react';
+import { useState, useTransition } from 'react';
 import { saveRates } from '@/app/admin/actions';
-import type { Rate } from '@/lib/admin/store';
+import type { Rate } from '@/lib/admin/rates-store';
 import { SUITE_LIST } from '@/components/suites/suites-data';
 import { card, field, focusRing, goldBtn, ghostBtn, muted, serif, eyebrow } from './ui';
 import { cn } from '@/lib/utils';
 
 const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-type RateDraft = { id: string; rate: Rate; isNew: boolean };
-const toDrafts = (rates: Rate[]): RateDraft[] => rates.map((rate, index) => ({ id: `room-${index}`, rate, isNew: false }));
+type RateDraft = { id: string; rate: Rate };
+const toDrafts = (rates: Rate[]): RateDraft[] => rates.map((rate) => ({ id: rate.suite, rate }));
 
 function Num({ id, label, value, onChange, suffix, min = 0 }: { id: string; label: string; value: number; onChange: (n: number) => void; suffix?: string; min?: number }) {
   return (
@@ -29,7 +28,6 @@ export function RatesEditor({ initial }: { initial: Rate[] }) {
   const [rates, setRates] = useState(() => toDrafts(initial));
   const [msg, setMsg] = useState('');
   const [pending, start] = useTransition();
-  const nextId = useRef(initial.length);
   const values = rates.map(({ rate }) => rate);
   const dirty = JSON.stringify(values) !== JSON.stringify(saved);
 
@@ -38,45 +36,26 @@ export function RatesEditor({ initial }: { initial: Rate[] }) {
     setRates((rows) => rows.map((row) => row.id === id ? { ...row, rate: { ...row.rate, ...patch } } : row));
   };
 
-  function addRoom() {
-    const names = new Set(values.map((rate) => rate.suite.toLocaleLowerCase()));
-    let suite = 'New room';
-    let suffix = 2;
-    while (names.has(suite.toLocaleLowerCase())) suite = `New room ${suffix++}`;
-    setRates((rows) => [...rows, {
-      id: `new-room-${nextId.current++}`,
-      rate: { suite, base: 0, weekendPct: 20, units: 1, minNights: 1, active: true },
-      isNew: true,
-    }]);
-    setMsg('');
-  };
-
   function save() {
-    const names = new Set<string>();
-    const invalidName = values.some(({ suite }) => {
-      const name = suite.trim();
-      const normalized = name.toLocaleLowerCase();
-      if (!name || name.length > 80 || names.has(normalized)) return true;
-      names.add(normalized);
-      return false;
-    });
-    if (invalidName) {
-      setMsg('Room names must be unique and no longer than 80 characters.');
+    const invalidValues = values.some((rate) =>
+      !Number.isSafeInteger(rate.singleRate) ||
+      rate.singleRate < 0 ||
+      !Number.isSafeInteger(rate.doubleRate) ||
+      rate.doubleRate < 0 ||
+      !Number.isSafeInteger(rate.units) ||
+      rate.units < 0 ||
+      rate.units > 500,
+    );
+    if (invalidValues) {
+      setMsg('Enter valid non-negative rates and an inventory count up to 500.');
       return;
     }
 
-    const clean = values.map((r) => ({
-      ...r,
-      suite: r.suite.trim(),
-      base: r.base || 0,
-      weekendPct: r.weekendPct || 0,
-      units: r.units || 0,
-      minNights: r.minNights || 1,
-    }));
+    const clean = values.map((r) => ({ ...r, suite: r.suite.trim(), active: Boolean(r.active) }));
     start(async () => {
       const res = await saveRates(clean).catch(() => ({ ok: false, message: 'Could not save. Please try again.' }));
       if (res.ok) {
-        setRates((rows) => rows.map((row, index) => ({ ...row, rate: clean[index], isNew: false })));
+        setRates(toDrafts(clean));
         setSaved(clean);
         setMsg('Rates saved.');
       } else setMsg(res.message ?? 'Could not save. Please try again.');
@@ -86,16 +65,11 @@ export function RatesEditor({ initial }: { initial: Rate[] }) {
   return (
     <div className="space-y-5 pb-24">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className={cn('text-sm', muted)}>Manage room types, availability, and nightly rates.</p>
-        <button type="button" onClick={addRoom} className={goldBtn}>
-          <Plus className="size-4" aria-hidden />
-          Add another room
-        </button>
+        <p className={cn('text-sm', muted)}>Manage the configured room types, inventory, and occupancy rates.</p>
       </div>
 
-      {rates.map(({ id: rowId, rate: r, isNew }) => {
+      {rates.map(({ id: rowId, rate: r }) => {
         const meta = SUITE_LIST.find((s) => s.name === r.suite);
-        const weekend = Math.round(r.base * (1 + r.weekendPct / 100));
         const id = rowId;
         return (
           <section key={rowId} className={cn(card, 'p-6 sm:p-8', !r.active && 'opacity-70')}>
@@ -103,14 +77,7 @@ export function RatesEditor({ initial }: { initial: Rate[] }) {
               <div className="flex items-center gap-5">
                 {meta && <div aria-hidden className="size-16 flex-none rounded-2xl border border-white/10 bg-cover" style={{ backgroundImage: `url("${meta.image}")`, backgroundPosition: meta.position }} />}
                 <div>
-                  {isNew ? (
-                    <div className="grid gap-1.5">
-                      <label htmlFor={`${id}-name`} className={cn('text-xs', muted)}>Room type name</label>
-                      <input id={`${id}-name`} value={r.suite} maxLength={80} onChange={(e) => set(rowId, { suite: e.target.value })} className={cn(field, 'max-w-sm')} />
-                    </div>
-                  ) : (
-                    <h2 className={cn(serif, 'text-2xl tracking-tight text-[#fffdf8] sm:text-3xl')}>{r.suite}</h2>
-                  )}
+                  <h2 className={cn(serif, 'text-2xl tracking-tight text-[#fffdf8] sm:text-3xl')}>{r.suite}</h2>
                   <p className={cn('mt-1 text-sm', muted)}>{meta ? `${meta.size}, ${meta.bed}, sleeps ${meta.sleeps.replace(' guests', '')}` : ''}</p>
                 </div>
               </div>
@@ -130,16 +97,15 @@ export function RatesEditor({ initial }: { initial: Rate[] }) {
               </button>
             </div>
 
-            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              <Num id={`${id}-base`} label="Weekday rate per night" suffix="₹" value={r.base} onChange={(n) => set(rowId, { base: n })} />
-              <Num id={`${id}-wk`} label="Weekend uplift (Fri, Sat)" suffix="%" value={r.weekendPct} onChange={(n) => set(rowId, { weekendPct: n })} />
+            <div className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <Num id={`${id}-single`} label="Single occupancy rate per night" suffix="₹" value={r.singleRate} onChange={(n) => set(rowId, { singleRate: n })} />
+              <Num id={`${id}-double`} label="Double occupancy rate per night" suffix="₹" value={r.doubleRate} onChange={(n) => set(rowId, { doubleRate: n })} />
               <Num id={`${id}-units`} label="Rooms of this type" value={r.units} onChange={(n) => set(rowId, { units: n })} />
-              <Num id={`${id}-min`} label="Minimum nights" min={1} value={r.minNights} onChange={(n) => set(rowId, { minNights: n })} />
             </div>
 
             <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3 border-t border-white/10 pt-5">
-              <div><dt className={eyebrow}>Weekday</dt><dd className={cn(serif, 'mt-1 text-2xl text-[#e4cc96]')}>{inr(r.base || 0)}</dd></div>
-              <div><dt className={eyebrow}>Weekend</dt><dd className={cn(serif, 'mt-1 text-2xl text-[#e4cc96]')}>{inr(weekend || 0)}</dd></div>
+              <div><dt className={eyebrow}>Single</dt><dd className={cn(serif, 'mt-1 text-2xl text-[#e4cc96]')}>{inr(r.singleRate)}</dd></div>
+              <div><dt className={eyebrow}>Double</dt><dd className={cn(serif, 'mt-1 text-2xl text-[#e4cc96]')}>{inr(r.doubleRate)}</dd></div>
             </dl>
           </section>
         );
