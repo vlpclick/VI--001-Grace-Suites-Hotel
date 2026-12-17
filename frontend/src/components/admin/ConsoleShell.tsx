@@ -1,9 +1,20 @@
 import type { ReactNode } from 'react';
+import { redirect } from 'next/navigation';
 import { Sidebar } from '@/components/admin/Sidebar';
 import { AdminReveal } from '@/components/admin/AdminReveal';
 import { ROOM_IMAGE } from '@/components/booking/booking-data';
+import { AdminAuthError, requireAdmin } from '@/lib/admin/guard';
 
-export function ConsoleShell({ children }: { children: ReactNode }) {
+export async function ConsoleShell({ children }: { children: ReactNode }) {
+  try {
+    await requireAdmin();
+  } catch (error) {
+    if (error instanceof AdminAuthError && error.code === 'FORBIDDEN') {
+      redirect('/admin/login?error=unauthorized');
+    }
+    redirect('/admin/login');
+  }
+
   return (
     <div className="relative min-h-svh">
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">

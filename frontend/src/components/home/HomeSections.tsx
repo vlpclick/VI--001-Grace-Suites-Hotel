@@ -12,23 +12,23 @@ const suiteStories = [
     number: '01',
     name: 'The Deluxe King',
     description: 'A considered retreat for a restorative night and a slower morning.',
-    image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1800&q=85',
-    href: '/rooms/grace-deluxe-king',
+    image: '/images/gallery/684714058.jpg',
+    href: '/rooms/deluxe-room',
   },
   {
     number: '02',
     name: 'The Executive Suite',
     description: 'A little more room to settle in, make plans, or simply pause.',
-    image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1800&q=85',
-    href: '/rooms/grace-executive-suite',
+    image: '/images/gallery/684716063.jpg',
+    href: '/rooms/executive-premium-room',
   },
 ];
 
 const galleryFrames = [
-  { label: 'A quiet moment', image: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=82' },
-  { label: 'Room to unwind', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=82' },
-  { label: 'An evening in', image: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=82' },
-  { label: 'Details that welcome', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=82' },
+  { label: 'A quiet moment', image: '/images/gallery/684714709.jpg' },
+  { label: 'A little room to unwind', image: '/images/gallery/684714922.jpg' },
+  { label: 'A warm welcome', image: '/images/gallery/695463373.jpg' },
+  { label: 'A place to pause', image: '/images/gallery/695463263.jpg' },
 ];
 
 function pinHorizontalStory(
@@ -99,7 +99,7 @@ export function HomeSections() {
       <section id="philosophy" className="philosophy-section grid grid-cols-1 items-center gap-10 bg-[#151515] px-6 py-24 md:px-12 lg:grid-cols-2 lg:gap-20 lg:px-[9vw] lg:py-40" aria-labelledby="philosophy-title">
         <div
           className="philosophy-image order-2 min-h-[390px] bg-cover bg-center lg:order-1 lg:min-h-[520px]"
-          style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1500&q=85")' }}
+          style={{ backgroundImage: 'url("/images/gallery/695463370.jpg")' }}
           aria-hidden="true"
         />
         <div className="philosophy-copy order-1 max-w-xl lg:order-2" data-reveal>
@@ -189,15 +189,15 @@ export function HomeSections() {
         </div>
         <div
           className="comfort-image min-h-[360px] bg-cover bg-center sm:min-h-[480px]"
-          style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1600&q=85")' }}
+          style={{ backgroundImage: 'url("/images/gallery/684716070.jpg")' }}
           role="img"
-          aria-label="Illustrative warm hotel suite interior"
+          aria-label="A softly lit sitting area in a Grace Suites room"
         />
       </section>
 
       <section
         className="experience-section relative grid min-h-[620px] place-items-center bg-cover bg-center px-5 py-20 sm:min-h-[690px] sm:px-8"
-        style={{ backgroundImage: 'linear-gradient(90deg, rgb(8 8 8 / 70%), rgb(8 8 8 / 32%), rgb(8 8 8 / 66%)), url("https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=85")' }}
+        style={{ backgroundImage: 'linear-gradient(90deg, rgb(8 8 8 / 70%), rgb(8 8 8 / 32%), rgb(8 8 8 / 66%)), url("/images/gallery/695461277.jpg")' }}
         aria-labelledby="experience-title"
       >
         <div className="experience-panel w-full max-w-2xl border border-[#E4CC96]/50 bg-[#080808]/75 px-7 py-12 text-center backdrop-blur-md sm:px-14 sm:py-16" data-reveal>
@@ -221,7 +221,7 @@ export function HomeSections() {
           <h2 id="gallery-title" className="mt-5 max-w-3xl font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
             The feeling of <em className="font-normal text-[#E4CC96]">Grace.</em>
           </h2>
-          <p className="mt-3 text-[11px] leading-6 text-[#AAA398]">Illustrative imagery. Property photography can be added here when available.</p>
+          <p className="mt-3 text-[11px] leading-6 text-[#AAA398]">A closer look at the rooms and spaces that welcome you to GRACE SUITES.</p>
         </div>
         <div
           className="gallery-track-viewport w-full overflow-x-auto overscroll-x-contain"

@@ -7,14 +7,21 @@ import { LeakCard } from '@/components/admin/LeakCard';
 import { RetentionCard } from '@/components/admin/RetentionCard';
 import { ConsoleShell } from '@/components/admin/ConsoleShell';
 import { card, ghostBtn, LEAD_CHIP, muted, serif } from '@/components/admin/ui';
-import { leadsStore } from '@/lib/admin/leads-store';
-import { ratesStore } from '@/lib/admin/rates-store';
-import { store } from '@/lib/reservations/store';
+import { requireAdminPage } from '@/lib/admin/guard';
+import type { Rate } from '@/lib/admin/rates-store';
+import type { Lead } from '@/lib/admin/store';
+import { backendFetch } from '@/lib/backend-api';
 import { formatDate, hotelToday } from '@/components/reservation/policy';
+import type { Reservation } from '@/components/reservation/types';
 import { cn } from '@/lib/utils';
 
 export default async function OverviewPage() {
-  const [leads, reservations, rates] = await Promise.all([leadsStore.list(), store.list(), ratesStore.list()]);
+  const { accessToken } = await requireAdminPage();
+  const { leads, reservations, rates } = await backendFetch<{
+    leads: Lead[];
+    reservations: Reservation[];
+    rates: Rate[];
+  }>('/admin/overview', { token: accessToken });
   const today = hotelToday();
 
   const units = rates.filter((r) => r.active).reduce((s, r) => s + r.units, 0) || 1;

@@ -4,7 +4,7 @@ import { User } from '@/types/user.types';
 
 export const authService = {
   login: (payload: { email: string; password: string }) =>
-    apiFetch<ApiResponse<{ token: string; email: string }>>('/auth/login', {
+    apiFetch<ApiResponse<{ token: string; email: string; user: User }>>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -12,5 +12,9 @@ export const authService = {
     apiFetch<ApiResponse<User>>('/auth/register', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+  me: (token: string) =>
+    apiFetch<ApiResponse<User>>('/guests/me', {
+      headers: { Authorization: `Bearer ${token}` },
     }),
 };

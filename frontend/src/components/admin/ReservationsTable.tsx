@@ -34,10 +34,13 @@ export function ReservationsTable({ initial }: { initial: Reservation[] }) {
     setArmed('');
     setError('');
     start(async () => {
-      const res = await setReservationStatus(ref, status).catch(() => ({ ok: false }));
+      const res = await setReservationStatus(ref, status).catch(() => ({
+        ok: false,
+        message: 'Could not update that reservation. Please try again.',
+      }));
       if (!res.ok) {
         setRows(prev);
-        setError('Could not update that reservation. Please try again.');
+        setError(res.message ?? 'Could not update that reservation. Please try again.');
       }
     });
   }

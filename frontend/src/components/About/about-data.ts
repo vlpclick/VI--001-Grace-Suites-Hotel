@@ -2,11 +2,7 @@
 export const serif =
   'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 
-const u = (id: string, w = 1400) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=80`;
-
-
-export const HERO_IMAGE = u('photo-1611892440504-42a792e24d32', 1200);
+export const HERO_IMAGE = '/images/gallery/695461243.jpg';
 
 export const STATEMENT =
   'We built Grace Suites for travellers who want the calm of a boutique hotel without leaving the city. Every room is meant to feel like a place you could stay a little longer.'; 
@@ -32,10 +28,10 @@ export const PRINCIPLES = [
 ];
 
 export const GALLERY = [
-  { label: 'Stay', image: u('photo-1611892440504-42a792e24d32'), position: '40% center' },
-  { label: 'Dine', image: u('photo-1414235077428-338989a2e8c0'), position: 'center' },
-  { label: 'Unwind', image: u('photo-1571896349842-33c89424de2d'), position: 'center' },
-  { label: 'The garden view', image: u('photo-1611892440504-42a792e24d32'), position: '15% center' }, 
+  { label: 'Stay', image: '/images/gallery/684714064.jpg', position: 'center' },
+  { label: 'A place to work', image: '/images/gallery/684714948.jpg', position: 'center' },
+  { label: 'A warm welcome', image: '/images/gallery/695463372.jpg', position: 'center' },
+  { label: 'The staircase', image: '/images/gallery/695463380.jpg', position: 'center' },
 ];
 
 export const NOTE = {

@@ -79,7 +79,8 @@ function SuiteItem({
 export function SuitesShowcase({ suites }: { suites: Suite[] }) {
   const [active, setActive] = useState(0);
   const reduce = useReducedMotion();
-  const current = suites[active];
+  const current = suites[active] ?? suites[0];
+  if (!current) return null;
 
   return (
     <section className="px-[6vw] pb-[clamp(48px,6vw,96px)]">

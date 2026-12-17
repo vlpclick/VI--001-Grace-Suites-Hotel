@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Building2, Globe2, Radio, Smartphone } from 'lucide-react';
 import { ModulePage } from '@/components/admin/ModulePage';
 import { moduleButton, moduleCard, moduleMuted } from '@/components/admin/ui';
+import { requireAdminPage } from '@/lib/admin/guard';
 import { moreStore } from '@/lib/admin/more-store';
 import { ratesStore } from '@/lib/admin/rates-store';
 import { store } from '@/lib/reservations/store';
@@ -12,10 +13,11 @@ export const metadata = { title: 'Channel manager | Grace Suites console' };
 const money = (value: number) => `₹${value.toLocaleString('en-IN')}`;
 
 export default async function ChannelsPage() {
+  const { accessToken } = await requireAdminPage();
   const [channels, rates, reservations] = await Promise.all([
     moreStore.channels(),
-    ratesStore.list(),
-    store.list(),
+    ratesStore.list(accessToken),
+    store.list(accessToken),
   ]);
   const pending = channels.filter((channel) => channel.status === 'pending').length;
   const connected = channels.length - pending - channels.filter((channel) => channel.status === 'not-connected').length;

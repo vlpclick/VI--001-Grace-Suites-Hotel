@@ -58,7 +58,7 @@ export function HeroSection() {
     >
       <div
         className="hero-backdrop absolute inset-[-5%] z-0 scale-[1.04] bg-cover bg-center"
-        style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=2400&q=88")' }}
+        style={{ backgroundImage: 'url("/images/gallery/695461274.jpg")' }}
         aria-hidden="true"
       />
       <div className="absolute inset-0 z-[1] bg-gradient-to-r from-[#080808]/65 via-[#080808]/20 to-[#080808]/50" aria-hidden="true" />

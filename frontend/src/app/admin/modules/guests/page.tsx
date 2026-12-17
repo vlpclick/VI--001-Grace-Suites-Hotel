@@ -1,5 +1,6 @@
 import { ModulePage } from '@/components/admin/ModulePage';
 import { GuestHistoryTable, type GuestRow } from '@/components/admin/GuestHistoryTable';
+import { requireAdminPage } from '@/lib/admin/guard';
 import { moreStore } from '@/lib/admin/more-store';
 import { store } from '@/lib/reservations/store';
 import type { Reservation } from '@/components/reservation/types';
@@ -7,7 +8,8 @@ import type { Reservation } from '@/components/reservation/types';
 export const metadata = { title: 'Guest history | Grace Suites console' };
 
 export default async function GuestHistoryPage() {
-  const [reservations, guestMeta] = await Promise.all([store.list(), moreStore.guestMeta()]);
+  const { accessToken } = await requireAdminPage();
+  const [reservations, guestMeta] = await Promise.all([store.list(accessToken), moreStore.guestMeta()]);
   const guestsByEmail = new Map<string, GuestRow>();
 
   reservations.filter((reservation) => reservation.status !== 'cancelled').forEach((reservation: Reservation) => {

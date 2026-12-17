@@ -1,6 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+
+for (const file of ['.env.local', '.env']) {
+  const fullPath = path.resolve(process.cwd(), file);
+  if (fs.existsSync(fullPath) && typeof process.loadEnvFile === 'function') {
+    process.loadEnvFile(fullPath);
+  }
+}
 
 const prisma = new PrismaClient();
 

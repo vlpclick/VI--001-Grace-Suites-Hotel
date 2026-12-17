@@ -8,7 +8,7 @@ import type { Role, Staff } from '@/lib/admin/more-store';
 import { moduleButton, moduleCard, moduleField, moduleGhostButton, moduleMuted } from './ui';
 import { cn } from '@/lib/utils';
 
-type StaffDraft = Omit<Staff, 'lastActive' | 'owner'> & { id?: string };
+type StaffDraft = Omit<Staff, 'id' | 'lastActive' | 'owner'> & { id?: string };
 const emptyDraft = (): StaffDraft => ({ name: '', email: '', roleId: '', status: 'invited', phone: '', department: '', shift: '' });
 const statusClass: Record<Staff['status'], string> = {
   active: 'bg-emerald-400/10 text-emerald-300',

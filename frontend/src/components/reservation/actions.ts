@@ -1,71 +1,31 @@
 'use server';
 
-import { headers } from 'next/headers';
-import { timingSafeEqual } from 'node:crypto';
-import { store } from './store';
-import { allow } from './rate-limit';
-import { cancelEligibility, hotelToday, nightsBetween } from './policy';
-import type { ActionResult, PublicReservation, Reservation } from './types';
-import { createReservationRecord } from '@/lib/reservations/store';
+import { BackendApiError, backendFetch } from '@/lib/backend-api';
 import type { PaymentMethod } from '@/lib/payment-methods';
+import { hotelToday } from './policy';
+import type { ActionResult, PublicReservation } from './types';
 
-const NOT_FOUND =
-  'We could not find a reservation with those details. Check the reference and email, then try again.';
-const TOO_MANY = 'Too many attempts. Please wait a few minutes, or call us and we will help.';
-
-/* ---------- helpers ---------- */
-
-async function clientKey() {
-  const h = await headers();
-  return h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip') || 'unknown';
-}
-
-function normaliseReference(ref: string) {
-  const r = ref.trim().toUpperCase().replace(/\s+/g, '');
-  return r.startsWith('GS') && !r.startsWith('GS-') ? `GS-${r.slice(2)}` : r;
-}
-
-function sameText(a: string, b: string) {
-  const A = Buffer.from(a);
-  const B = Buffer.from(b);
-  return A.length === B.length && timingSafeEqual(A, B);
-}
-
-/** A reservation is only returned to someone who knows BOTH the reference and the email. */
-async function verify(reference: string, email: string): Promise<Reservation | null> {
-  const r = await store.get(normaliseReference(reference));
-  if (!r || !sameText(r.guestEmail.trim().toLowerCase(), email.trim().toLowerCase())) return null;
-  return r;
-}
-
-function maskEmail(email: string) {
-  const [name, domain = ''] = email.split('@');
-  return `${name.slice(0, 1)}***@${domain}`;
-}
-
-function toPublic(r: Reservation): PublicReservation {
-  const { guestEmail, guestPhone, ...rest } = r;
-  void guestPhone;
-  const eligibility = cancelEligibility(r);
-  return {
-    ...rest,
-    emailMasked: maskEmail(guestEmail),
-    nights: nightsBetween(r.checkIn, r.checkOut),
-    canCancel: eligibility.ok,
-    cancelBlockedReason: eligibility.ok ? undefined : eligibility.reason,
-  };
-}
-
-/* ---------- actions ---------- */
+const GENERIC_ERROR = 'We could not process that request. Please try again.';
 
 export async function lookupReservation(input: {
   reference: string;
   email: string;
 }): Promise<ActionResult<PublicReservation>> {
-  if (!allow(`lookup:${await clientKey()}`)) return { ok: false, error: TOO_MANY };
-  const r = await verify(String(input.reference ?? ''), String(input.email ?? ''));
-  // Same message whether the reference or the email was wrong, so nothing leaks
-  return r ? { ok: true, data: toPublic(r) } : { ok: false, error: NOT_FOUND };
+  try {
+    const data = await backendFetch<PublicReservation>('/reservations/lookup', {
+      method: 'POST',
+      body: JSON.stringify({
+        reference: String(input.reference ?? ''),
+        email: String(input.email ?? ''),
+      }),
+    });
+    return { ok: true, data };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: GENERIC_ERROR };
+  }
 }
 
 export async function cancelReservation(input: {
@@ -73,23 +33,22 @@ export async function cancelReservation(input: {
   email: string;
   reason?: string;
 }): Promise<ActionResult<PublicReservation>> {
-  if (!allow(`cancel:${await clientKey()}`, 5)) return { ok: false, error: TOO_MANY };
-  const r = await verify(String(input.reference ?? ''), String(input.email ?? ''));
-  if (!r) return { ok: false, error: NOT_FOUND };
-
-  // Rules are checked here, on the server, not only in the browser
-  const eligibility = cancelEligibility(r);
-  if (!eligibility.ok) return { ok: false, error: eligibility.reason };
-
-  const updated: Reservation = {
-    ...r,
-    status: 'cancelled',
-    cancelledAt: new Date().toISOString(),
-    cancelReason: input.reason ? String(input.reason).slice(0, 200) : undefined,
-  };
-  await store.save(updated);
-  // TODO: email the guest a cancellation confirmation and notify your front desk
-  return { ok: true, data: toPublic(updated) };
+  try {
+    const data = await backendFetch<PublicReservation>('/reservations/cancel', {
+      method: 'POST',
+      body: JSON.stringify({
+        reference: String(input.reference ?? ''),
+        email: String(input.email ?? ''),
+        reason: input.reason ? String(input.reason).slice(0, 200) : undefined,
+      }),
+    });
+    return { ok: true, data };
+  } catch (error) {
+    if (error instanceof BackendApiError) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: false, error: GENERIC_ERROR };
+  }
 }
 
 /** Called by the booking form. Returns the reference the guest uses to manage this booking. */
@@ -104,8 +63,6 @@ export async function createReservation(data: {
   specialRequests: string;
   paymentMethod: PaymentMethod;
 }): Promise<{ reference: string }> {
-  if (!allow(`create:${await clientKey()}`, 10)) throw new Error(TOO_MANY);
-
   const email = String(data.guestEmail ?? '').trim();
   const today = hotelToday();
   const valid =
@@ -117,16 +74,20 @@ export async function createReservation(data: {
     data.checkOut > data.checkIn;
   if (!valid) throw new Error('Please check your details and dates.');
 
-  const reservation = await createReservationRecord({
-    guestName: String(data.guestName ?? ''),
-    guestEmail: email,
-    guestPhone: String(data.guestPhone ?? ''),
-    checkIn: data.checkIn,
-    checkOut: data.checkOut,
-    guests: Number(data.guests),
-    suite: String(data.suite ?? ''),
-    specialRequests: String(data.specialRequests ?? ''),
-    paymentMethod: data.paymentMethod,
+  const reservation = await backendFetch<{ reference: string }>('/bookings', {
+    method: 'POST',
+    body: JSON.stringify({
+      guestName: String(data.guestName ?? ''),
+      guestEmail: email,
+      guestPhone: String(data.guestPhone ?? ''),
+      checkIn: data.checkIn,
+      checkOut: data.checkOut,
+      guests: Number(data.guests),
+      suite: String(data.suite ?? ''),
+      specialRequests: String(data.specialRequests ?? ''),
+      paymentMethod: data.paymentMethod,
+    }),
   });
+
   return { reference: reservation.reference };
 }

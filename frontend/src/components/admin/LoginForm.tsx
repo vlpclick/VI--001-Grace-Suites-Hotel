@@ -52,8 +52,8 @@ function Tile({ delay, className, children }: { delay: number; className?: strin
   );
 }
 
-export function LoginForm() {
-  const [state, action, pending] = useActionState(signIn, undefined);
+export function LoginForm({ initialError }: { initialError?: string }) {
+  const [state, action, pending] = useActionState(signIn, initialError ? { error: initialError } : undefined);
   const [show, setShow] = useState(false);
 
   return (
