@@ -1,9 +1,29 @@
 export const BOOKING_STATUS = {
-  PENDING: 'pending',
-  CONFIRMED: 'confirmed',
-  CHECKED_IN: 'checked_in',
-  CHECKED_OUT: 'checked_out',
-  CANCELLED: 'cancelled',
+  REQUESTED: 'REQUESTED',
+  CONFIRMED: 'CONFIRMED',
+  CANCELLED: 'CANCELLED',
+  PENDING: 'REQUESTED',
 } as const;
 
-export type BookingStatus = (typeof BOOKING_STATUS)[keyof typeof BOOKING_STATUS];
+export type DbBookingStatus = 'REQUESTED' | 'CONFIRMED' | 'CANCELLED';
+export type PublicReservationStatus = 'requested' | 'confirmed' | 'cancelled';
+export type BookingStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'checked_in'
+  | 'checked_out'
+  | 'cancelled'
+  | DbBookingStatus
+  | PublicReservationStatus;
+
+export const STATUS_TO_PUBLIC: Record<DbBookingStatus, PublicReservationStatus> = {
+  REQUESTED: 'requested',
+  CONFIRMED: 'confirmed',
+  CANCELLED: 'cancelled',
+};
+
+export const STATUS_FROM_PUBLIC: Record<PublicReservationStatus, DbBookingStatus> = {
+  requested: 'REQUESTED',
+  confirmed: 'CONFIRMED',
+  cancelled: 'CANCELLED',
+};

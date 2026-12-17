@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { env } from '../config/env';
 import { ApiError } from '../utils/ApiError';
 import { logger } from '../config/logger';
 
@@ -10,13 +11,18 @@ export function errorHandler(
   err: Error,
   _req: Request,
   res: Response,
-  _next: NextFunction
+  _next: NextFunction,
 ): void {
   const statusCode = err instanceof ApiError ? err.statusCode : 500;
-  const message = err.message || 'Internal Server Error';
+  const message =
+    err instanceof ApiError
+      ? err.message
+      : env.nodeEnv === 'production'
+        ? 'Internal Server Error'
+        : err.message || 'Internal Server Error';
 
   if (statusCode >= 500) {
-    logger.error(message, { stack: err.stack });
+    logger.error(err.message || 'Internal Server Error', { stack: err.stack });
   }
 
   res.status(statusCode).json({
