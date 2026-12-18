@@ -3,7 +3,7 @@ import { getDatabasePool } from '../config/database';
 import { env } from '../config/env';
 import { ROLES, type UserRole } from '../constants/roles';
 import { ApiError } from '../utils/ApiError';
-import { verifyLocalJwt, verifySupabaseJwt } from '../utils/jwt';
+import { verifyLocalJwt } from '../utils/jwt';
 
 export interface AuthenticatedRequest extends Request {
   user?: {
@@ -22,7 +22,10 @@ function normalizeRole(value: unknown): UserRole | null {
   return null;
 }
 
-async function lookupDbUser(email: string, id?: string): Promise<{ id: string; email: string; role: UserRole } | null> {
+async function lookupDbUser(
+  email: string,
+  id?: string,
+): Promise<{ id: string; email: string; role: UserRole } | null> {
   try {
     const pool = getDatabasePool();
     const result = id
@@ -65,29 +68,6 @@ export async function authenticate(
   }
 
   try {
-    const supabasePayload = await verifySupabaseJwt(token);
-    if (supabasePayload) {
-      const email = (supabasePayload.email ?? '').trim().toLowerCase();
-      const metadataRole = normalizeRole(supabasePayload.app_metadata?.role);
-      const allowlistedRole = email && env.adminEmails.has(email) ? ROLES.ADMIN : null;
-      const dbUser = email ? await lookupDbUser(email) : null;
-
-      const resolvedRole =
-        metadataRole === ROLES.ADMIN || allowlistedRole === ROLES.ADMIN
-          ? ROLES.ADMIN
-          : metadataRole === ROLES.STAFF
-            ? ROLES.STAFF
-            : dbUser?.role ?? ROLES.GUEST;
-
-      req.user = {
-        id: dbUser?.id ?? supabasePayload.sub ?? email,
-        email,
-        role: resolvedRole,
-      };
-      next();
-      return;
-    }
-
     const localPayload = verifyLocalJwt(token);
     if (!localPayload || !localPayload.sub || !localPayload.email) {
       next(new ApiError(401, 'Invalid or expired authentication token.'));

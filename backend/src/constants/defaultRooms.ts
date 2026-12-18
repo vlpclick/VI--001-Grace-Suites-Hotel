@@ -1,0 +1,77 @@
+export const DEFAULT_ROOMS = [
+  {
+    slug: 'executive-premium',
+    name: 'Executive Premium',
+    type: 'executive_premium',
+    description:
+      'A bright, serene room with crisp green accents, plush bedding, dedicated work desk, smart TV, and modern attached bath.',
+    singleRate: 3999,
+    doubleRate: 4999,
+    maxGuests: 2,
+    inventoryCount: Number(process.env.ROOM_EXECUTIVE_PREMIUM_INVENTORY ?? 0) || 0,
+    sizeSqFt: 280,
+    amenities: [
+      'Queen / King bed',
+      'Air conditioning',
+      'High-speed Wi-Fi',
+      'Smart TV & work desk',
+      'Tea & coffee setup',
+      'Daily housekeeping',
+    ],
+    images: [
+      '/images/gallery/684714058.jpg',
+      '/images/gallery/684714064.jpg',
+      '/images/gallery/684714975.jpg',
+    ],
+  },
+  {
+    slug: 'executive-premium-suite',
+    name: 'Executive Premium Suite',
+    type: 'executive_premium_suite',
+    description:
+      'Generous suite living with a comfortable lounge corner, kitchenette nook with mini-fridge, smart TV, and calm daylight windows.',
+    singleRate: 5999,
+    doubleRate: 6999,
+    maxGuests: 2,
+    inventoryCount: Number(process.env.ROOM_EXECUTIVE_PREMIUM_SUITE_INVENTORY ?? 0) || 0,
+    sizeSqFt: 380,
+    amenities: [
+      'King or Twin bedding',
+      'Lounge seating corner',
+      'Kitchenette & mini-fridge',
+      'High-speed Wi-Fi',
+      'Smart TV & work desk',
+      'Daily housekeeping',
+    ],
+    images: [
+      '/images/gallery/684716070.jpg',
+      '/images/gallery/684716063.jpg',
+      '/images/gallery/684714948.jpg',
+    ],
+  },
+  {
+    slug: 'mvr-executive-premium-suite',
+    name: 'MVR Executive Premium Suite',
+    type: 'mvr_executive_premium_suite',
+    description:
+      'Our flagship MVR suite featuring a private furnished balcony, separate lounge seating, kitchenette with mini-fridge, and elevated city views.',
+    singleRate: 6999,
+    doubleRate: 7399,
+    maxGuests: 2,
+    inventoryCount: Number(process.env.ROOM_MVR_EXECUTIVE_PREMIUM_SUITE_INVENTORY ?? 0) || 0,
+    sizeSqFt: 480,
+    amenities: [
+      'Private furnished balcony',
+      'Separate lounge area',
+      'King bedding',
+      'Kitchenette & mini-fridge',
+      'High-speed Wi-Fi',
+      'Priority concierge service',
+    ],
+    images: [
+      '/images/gallery/684714922.jpg',
+      '/images/gallery/IMG_2739.jpg',
+      '/images/gallery/684714948.jpg',
+    ],
+  },
+];

@@ -51,11 +51,7 @@ export function createRateLimiter({
   keyPrefix = 'global',
 }: RateLimitOptions = {}) {
   return (req: Request, _res: Response, next: NextFunction): void => {
-    const forwardedFor = req.headers['x-forwarded-for'];
-    const clientIp =
-      (typeof forwardedFor === 'string' ? forwardedFor.split(',')[0]?.trim() : undefined) ||
-      req.ip ||
-      'unknown';
+    const clientIp = req.ip || 'unknown';
 
     if (!allowRateLimitKey(`${keyPrefix}:${clientIp}`, max, windowMs)) {
       next(new ApiError(429, 'Too many requests. Please wait a few minutes and try again.'));

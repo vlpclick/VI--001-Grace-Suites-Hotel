@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { getDatabasePool } from '../config/database';
 import { RoomType } from '../constants/roomTypes';
 import { Room } from '../models/room.model';
@@ -28,11 +29,40 @@ export interface RoomResponse extends Room {
 }
 
 export interface AdminRateRecord {
+  id?: string;
+  slug?: string;
   suite: string;
   singleRate: number;
   doubleRate: number;
   units: number;
   active: boolean;
+  description?: string;
+  image?: string;
+  images?: string[];
+}
+
+export interface CatalogSyncItem {
+  slug: string;
+  name: string;
+  type: string;
+  description: string;
+  singleRate: number;
+  doubleRate: number;
+  maxGuests?: number;
+  sizeSqFt?: number;
+  amenities?: string[];
+  images?: string[];
+}
+
+function isValidImagePath(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 300) return false;
+  return (
+    trimmed.startsWith('/images/') ||
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://')
+  );
 }
 
 function mapRoom(row: DbRoomRow, guestsCount?: number, availableCount?: number): RoomResponse {
@@ -75,11 +105,16 @@ export const roomService = {
   async listRates(): Promise<AdminRateRecord[]> {
     const rooms = await this.listRooms(true);
     return rooms.map((room) => ({
+      id: room.id,
+      slug: room.slug,
       suite: room.name,
       singleRate: room.singleRate,
       doubleRate: room.doubleRate,
       units: room.inventoryCount,
       active: room.isActive,
+      description: room.description,
+      image: room.images[0] ?? '/images/gallery/684714058.jpg',
+      images: room.images,
     }));
   },
 
@@ -154,9 +189,9 @@ export const roomService = {
     }
 
     const existingRates = await this.listRates();
-    const existingSet = new Set(existingRates.map((r) => r.suite));
+    const existingByName = new Map(existingRates.map((r) => [r.suite, r]));
     const seen = new Set<string>();
-    const clean: AdminRateRecord[] = [];
+    const clean: Array<AdminRateRecord & { nextImages: string[]; nextDescription: string }> = [];
 
     for (const r of next) {
       const suite = typeof r?.suite === 'string' ? r.suite.trim() : '';
@@ -167,7 +202,8 @@ export const roomService = {
       if (seen.has(normalized)) {
         throw new ApiError(400, 'Room names must be unique.');
       }
-      if (!existingSet.has(suite)) {
+      const existing = existingByName.get(suite);
+      if (!existing) {
         throw new ApiError(400, 'Only configured room categories can be edited.');
       }
       if (
@@ -185,6 +221,21 @@ export const roomService = {
         throw new ApiError(400, 'Rates and room inventory must be valid non-negative whole numbers.');
       }
 
+      const nextDescription =
+        typeof r.description === 'string'
+          ? r.description.trim().slice(0, 1000)
+          : (existing.description ?? '');
+
+      let nextImages = existing.images ?? [];
+      if (r.image !== undefined) {
+        if (!isValidImagePath(r.image)) {
+          throw new ApiError(400, 'Image URL must start with /images/ or https://.');
+        }
+        const trimmedImg = r.image.trim();
+        const rest = nextImages.filter((img) => img !== trimmedImg);
+        nextImages = [trimmedImg, ...rest];
+      }
+
       seen.add(normalized);
       clean.push({
         suite,
@@ -192,6 +243,8 @@ export const roomService = {
         doubleRate: r.doubleRate,
         units: r.units,
         active: r.active,
+        nextDescription,
+        nextImages,
       });
     }
 
@@ -205,11 +258,132 @@ export const roomService = {
                "doubleRate" = $3,
                "inventoryCount" = $4,
                "isActive" = $5,
+               description = $6,
+               images = $7,
                "updatedAt" = NOW()
            WHERE name = $1`,
-          [rate.suite, rate.singleRate, rate.doubleRate, rate.units, rate.active],
+          [
+            rate.suite,
+            rate.singleRate,
+            rate.doubleRate,
+            rate.units,
+            rate.active,
+            rate.nextDescription,
+            rate.nextImages,
+          ],
         );
       }
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+
+    return this.listRates();
+  },
+
+  async syncCatalog(items: CatalogSyncItem[]): Promise<AdminRateRecord[]> {
+    if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
+      throw new ApiError(400, 'Provide a valid room catalog.');
+    }
+
+    const client = await getDatabasePool().connect();
+    try {
+      await client.query('BEGIN');
+
+      const keptSlugs: string[] = [];
+      for (const item of items) {
+        const slug = String(item.slug ?? '').trim();
+        const name = String(item.name ?? '').trim();
+        if (!slug || !name) {
+          throw new ApiError(400, 'Each catalog room must include slug and name.');
+        }
+        keptSlugs.push(slug);
+
+        const existingRes = await client.query<{ id: string }>(
+          'SELECT id FROM "rooms" WHERE slug = $1 OR name = $2 LIMIT 1',
+          [slug, name],
+        );
+        const existingId = existingRes.rows[0]?.id;
+
+        if (existingId) {
+          await client.query(
+            `UPDATE "rooms"
+             SET slug = $2,
+                 name = $3,
+                 type = $4,
+                 description = $5,
+                 "singleRate" = $6,
+                 "doubleRate" = $7,
+                 "maxGuests" = $8,
+                 "sizeSqFt" = $9,
+                 amenities = $10,
+                 images = $11,
+                 "isActive" = true,
+                 "updatedAt" = NOW()
+             WHERE id = $1`,
+            [
+              existingId,
+              slug,
+              name,
+              item.type,
+              item.description,
+              item.singleRate,
+              item.doubleRate,
+              item.maxGuests ?? 2,
+              item.sizeSqFt ?? 0,
+              item.amenities ?? [],
+              item.images ?? [],
+            ],
+          );
+        } else {
+          await client.query(
+            `INSERT INTO "rooms" (
+               id, slug, name, type, description, "singleRate", "doubleRate",
+               "maxGuests", "inventoryCount", "sizeSqFt", amenities, images, "isActive",
+               "createdAt", "updatedAt"
+             )
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0, $9, $10, $11, true, NOW(), NOW())`,
+            [
+              randomUUID(),
+              slug,
+              name,
+              item.type,
+              item.description,
+              item.singleRate,
+              item.doubleRate,
+              item.maxGuests ?? 2,
+              item.sizeSqFt ?? 0,
+              item.amenities ?? [],
+              item.images ?? [],
+            ],
+          );
+        }
+      }
+
+      // Remove unreferenced legacy rooms; deactivate any legacy room that already has bookings.
+      const legacyRes = await client.query<{ id: string; bookingCount: string }>(
+        `SELECT r.id, COUNT(b.id)::text AS "bookingCount"
+         FROM "rooms" r
+         LEFT JOIN "bookings" b ON b."roomId" = r.id
+         WHERE NOT (r.slug = ANY($1::text[]))
+         GROUP BY r.id`,
+        [keptSlugs],
+      );
+
+      for (const legacy of legacyRes.rows) {
+        if (Number(legacy.bookingCount) === 0) {
+          await client.query('DELETE FROM "rooms" WHERE id = $1', [legacy.id]);
+        } else {
+          await client.query(
+            'UPDATE "rooms" SET "isActive" = false, "updatedAt" = NOW() WHERE id = $1',
+            [legacy.id],
+          );
+        }
+      }
+
       await client.query('COMMIT');
     } catch (error) {
       await client.query('ROLLBACK');

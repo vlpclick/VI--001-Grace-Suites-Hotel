@@ -1,4 +1,4 @@
-export const CHECK_IN_TIME_24 = '14:00';
+export const CHECK_IN_TIME_24 = '13:00';
 export const HOTEL_UTC_OFFSET = '+05:30';
 export const CANCEL_CUTOFF_HOURS = 48;
 

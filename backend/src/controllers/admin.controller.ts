@@ -37,6 +37,11 @@ export const updateAdminRooms = asyncHandler(async (req: Request, res: Response)
   res.status(200).json(new ApiResponse(200, rates, 'Room rates updated.'));
 });
 
+export const syncAdminRooms = asyncHandler(async (req: Request, res: Response) => {
+  const rates = await roomService.syncCatalog(req.body?.rooms ?? req.body);
+  res.status(200).json(new ApiResponse(200, rates, 'Room catalog synced.'));
+});
+
 export const listAdminReservations = asyncHandler(async (_req: Request, res: Response) => {
   const reservations = await bookingService.listAllReservations();
   res.status(200).json(new ApiResponse(200, reservations, 'Reservations fetched.'));

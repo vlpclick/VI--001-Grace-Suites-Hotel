@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { getDatabasePool } from '../config/database';
 import { env } from '../config/env';
 import { ROLES, type UserRole } from '../constants/roles';
@@ -17,6 +17,9 @@ interface DbUserRow {
   createdAt: Date;
   updatedAt: Date;
 }
+
+const sha256 = (value: string) => createHash('sha256').update(value).digest();
+const safeTextEq = (a: string, b: string) => timingSafeEqual(sha256(a), sha256(b));
 
 function mapRole(role: DbUserRow['role'], email: string): UserRole {
   if (env.adminEmails.has(email.toLowerCase())) return ROLES.ADMIN;
@@ -82,6 +85,7 @@ export const authService = {
   async login(payload: {
     email: string;
     password: string;
+    remember?: boolean;
   }): Promise<{ token: string; email: string; user: User }> {
     const email = payload.email.trim().toLowerCase();
     const pool = getDatabasePool();
@@ -94,22 +98,44 @@ export const authService = {
       [email],
     );
 
-    const row = result.rows[0];
-    if (!row || !row.passwordHash) {
-      throw new ApiError(401, 'Invalid email or password.');
-    }
+    let row = result.rows[0];
+    const matchesEnvAdmin =
+      Boolean(env.adminEmail && env.adminPassword) &&
+      safeTextEq(email, env.adminEmail) &&
+      safeTextEq(payload.password, env.adminPassword);
 
-    const valid = await verifyPassword(payload.password, row.passwordHash);
-    if (!valid) {
+    if (row && row.passwordHash) {
+      const valid = await verifyPassword(payload.password, row.passwordHash);
+      if (!valid && !matchesEnvAdmin) {
+        throw new ApiError(401, 'Invalid email or password.');
+      }
+    } else if (matchesEnvAdmin) {
+      const passwordHash = await hashPassword(env.adminPassword);
+      const inserted = await pool.query<DbUserRow>(
+        `INSERT INTO "users" (id, "fullName", email, "passwordHash", role, "createdAt", "updatedAt")
+         VALUES ($1, 'Grace Suites Admin', $2, $3, 'ADMIN', NOW(), NOW())
+         ON CONFLICT (email) DO UPDATE
+           SET "passwordHash" = EXCLUDED."passwordHash",
+               role = 'ADMIN',
+               "updatedAt" = NOW()
+         RETURNING id, "fullName", email, phone, "passwordHash", role, "createdAt", "updatedAt"`,
+        [randomUUID(), email, passwordHash],
+      );
+      row = inserted.rows[0];
+    } else {
       throw new ApiError(401, 'Invalid email or password.');
     }
 
     const user = mapUser(row);
-    const token = signLocalJwt({
-      sub: user.id,
-      email: user.email,
-      role: user.role,
-    });
+    const expiresInSeconds = payload.remember ? 60 * 60 * 24 * 14 : undefined;
+    const token = signLocalJwt(
+      {
+        sub: user.id,
+        email: user.email,
+        role: user.role,
+      },
+      expiresInSeconds,
+    );
 
     return {
       token,
