@@ -4,24 +4,12 @@
   "private": true,
   "description": "Grace Suites Hotel — Next.js App Router frontend with Express + PostgreSQL backend",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
     "dev:frontend": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "build:frontend": "npm --prefix frontend run build",
     "build:backend": "npm --prefix backend run build",
     "test:backend": "npm --prefix backend test",
-    "db:generate": "npm --prefix frontend run db:generate",
-    "db:migrate": "npm --prefix frontend run db:migrate",
-    "db:deploy": "npm --prefix frontend run db:deploy",
-    "db:seed": "npm --prefix frontend run db:seed",
-    "db:studio": "npm --prefix frontend run db:studio",
     "install:all": "npm --prefix frontend install && npm --prefix backend install"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.120.1"
-  },
-  "devDependencies": {
-    "supabase": "^3.6.0"
   }
 }

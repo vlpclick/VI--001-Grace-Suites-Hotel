@@ -1,3 +1,4 @@
+import { Kpi } from '@/components/admin/Kpi';
 import { ModulePage } from '@/components/admin/ModulePage';
 import { GuestHistoryTable, type GuestRow } from '@/components/admin/GuestHistoryTable';
 import { requireAdminPage } from '@/lib/admin/guard';
@@ -52,13 +53,9 @@ export default async function GuestHistoryPage() {
   return (
     <ModulePage title="Guest history" subtitle="Understand guest loyalty, stay patterns and lifetime value.">
       <>
-        <div className="grid overflow-hidden rounded-2xl border border-white/10 bg-[#151515]/80 sm:grid-cols-2 xl:grid-cols-4">
-          {stats.map((stat, index) => (
-            <section key={stat.label} className={`px-5 py-4 ${index ? 'border-t border-white/10 sm:border-l sm:border-t-0' : ''}`}>
-              <p className="text-[10px] uppercase tracking-[0.12em] text-[#aaa398]">{stat.label}</p>
-              <p className="mt-1 font-heading text-3xl font-semibold text-[#f4f0e8]">{stat.value}</p>
-              <p className="mt-1 text-[10px] text-[#8a8378]">{stat.detail}</p>
-            </section>
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {stats.map((stat) => (
+            <Kpi key={stat.label} label={stat.label} value={String(stat.value)} note={stat.detail} />
           ))}
         </div>
         <GuestHistoryTable guests={guests} returningCount={returningCount} meta={meta} />

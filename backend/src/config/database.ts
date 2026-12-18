@@ -195,6 +195,9 @@ export async function connectDatabase(): Promise<void> {
 
   const databasePool = new Pool({
     connectionString: env.databaseUrl,
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    keepAlive: true,
     ...(shouldUseSsl(env.databaseUrl) ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 

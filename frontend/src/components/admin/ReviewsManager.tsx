@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { MessageSquareText, Search, Star, Sparkles } from 'lucide-react';
 import { saveAdminReview } from '@/app/admin/actions';
 import type { Review } from '@/lib/admin/more-store';
-import { moduleCard, moduleField, moduleMuted } from './ui';
+import { ghostBtn, goldBtn, moduleCard, moduleField, moduleMuted, serif } from './ui';
 import { cn } from '@/lib/utils';
 
 const statusClass: Record<Review['status'], string> = {
@@ -44,24 +44,24 @@ export function ReviewsManager({ initial }: { initial: Review[] }) {
 
   return (
     <>
-      <section className={cn(moduleCard, 'flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4')}>
+      <section className={cn(moduleCard, 'flex flex-wrap items-center justify-between gap-3 p-5 sm:px-7')}>
         <p className="text-sm text-[#aaa398]">{reviews.length} guest reviews</p>
         <label className="relative block w-full sm:max-w-sm">
           <span className="sr-only">Search reviews</span>
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#8a8378]" aria-hidden />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8a8378]" aria-hidden />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search reviews..." className={cn(moduleField, 'pl-10')} />
         </label>
       </section>
-      {message && <p role="alert" className="text-sm text-rose-300">{message}</p>}
+      {message && <p role="alert" className="text-sm text-[#ff8a75]">{message}</p>}
 
-      <section className="space-y-4">
+      <section className="space-y-5">
         {filtered.map((review) => (
-          <article key={review.id} className={cn(moduleCard, 'p-5 sm:p-7')}>
+          <article key={review.id} className={cn(moduleCard, 'p-6 sm:p-7')}>
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-heading text-xl font-semibold text-[#f4f0e8]">{review.guest}</h2>
-                  <span className="rounded-full bg-white/10 px-2.5 py-1 font-mono text-[10px] text-[#aaa398]">Ref #{review.id.toUpperCase()}</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h2 className={cn(serif, 'text-2xl tracking-tight text-[#fffdf8]')}>{review.guest}</h2>
+                  <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-[#aaa398]">Ref #{review.id.toUpperCase()}</span>
                 </div>
                 <p className={cn('mt-1 text-sm', moduleMuted)}>{review.source} · {reviewDate(review.date)}</p>
               </div>
@@ -70,9 +70,11 @@ export function ReviewsManager({ initial }: { initial: Review[] }) {
                 <select
                   value={review.status}
                   onChange={(event) => save(review, { reply: review.reply ?? '', featured: Boolean(review.featured), status: event.target.value as Review['status'] })}
-                  className={cn('h-9 rounded-full border px-3 text-xs font-semibold uppercase tracking-wide outline-none', statusClass[review.status])}
+                  className={cn('h-9 cursor-pointer rounded-full border px-3.5 text-xs font-medium uppercase tracking-wide outline-none', statusClass[review.status])}
                 >
-                  <option value="new">New</option><option value="replied">Replied</option><option value="flagged">Flagged</option>
+                  <option value="new" className="bg-[#14110e] text-[#f4f0e8]">New</option>
+                  <option value="replied" className="bg-[#14110e] text-[#f4f0e8]">Replied</option>
+                  <option value="flagged" className="bg-[#14110e] text-[#f4f0e8]">Flagged</option>
                 </select>
               </label>
             </div>
@@ -86,21 +88,21 @@ export function ReviewsManager({ initial }: { initial: Review[] }) {
 
             {editing === review.id ? (
               <form
-                className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4"
+                className="mt-5 rounded-2xl border border-white/10 bg-[#0d0b09]/70 p-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   save(review, { reply, featured: Boolean(review.featured), status: reply.trim() ? 'replied' : review.status });
                 }}
               >
                 <label className="block text-sm font-medium text-[#e4cc96]" htmlFor={`reply-${review.id}`}>Hotel reply</label>
-                <textarea id={`reply-${review.id}`} value={reply} maxLength={1000} onChange={(event) => setReply(event.target.value)} className={cn(moduleField, 'mt-2 h-24 resize-y py-2')} placeholder="Write a thoughtful response..." />
+                <textarea id={`reply-${review.id}`} value={reply} maxLength={1000} onChange={(event) => setReply(event.target.value)} className={cn(moduleField, 'mt-2 h-24 resize-y py-2.5')} placeholder="Write a thoughtful response..." />
                 <div className="mt-3 flex justify-end gap-2">
-                  <button type="button" onClick={() => setEditing(null)} className="rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-xs text-[#f4f0e8]">Cancel</button>
-                  <button type="submit" disabled={pending} className="rounded-lg bg-[#c6a15b] px-3 py-2 text-xs font-medium text-[#080808] disabled:opacity-50">{pending ? 'Saving…' : 'Save reply'}</button>
+                  <button type="button" onClick={() => setEditing(null)} className={cn(ghostBtn, 'h-9 px-4 text-xs')}>Cancel</button>
+                  <button type="submit" disabled={pending} className={cn(goldBtn, 'h-9 px-4 text-xs')}>{pending ? 'Saving…' : 'Save reply'}</button>
                 </div>
               </form>
             ) : review.reply ? (
-              <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="mt-5 rounded-2xl border border-white/10 bg-[#0d0b09]/70 p-4">
                 <p className="flex items-center gap-2 text-sm font-medium text-[#e4cc96]"><MessageSquareText className="size-4" aria-hidden /> General Manager Response · {reviewDate(review.date)}</p>
                 <p className="mt-2 text-sm leading-6 text-[#e2ddd3]">{review.reply}</p>
               </div>
@@ -110,14 +112,14 @@ export function ReviewsManager({ initial }: { initial: Review[] }) {
               <button
                 type="button"
                 onClick={() => save(review, { reply: review.reply ?? '', featured: !review.featured, status: review.status })}
-                className={cn('inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition', review.featured ? 'bg-amber-400/10 text-amber-300' : 'text-[#aaa398] hover:bg-white/10')}
+                className={cn('inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs transition', review.featured ? 'border-[#c6a15b]/50 bg-[#c6a15b]/15 text-[#e4cc96]' : 'border-white/12 text-[#aaa398] hover:bg-white/10 hover:text-[#f4f0e8]')}
               >
-                <Sparkles className="size-4" aria-hidden /> {review.featured ? 'Featured' : 'Feature review'}
+                <Sparkles className="size-3.5" aria-hidden /> {review.featured ? 'Featured' : 'Feature review'}
               </button>
               <button
                 type="button"
                 onClick={() => { setEditing(review.id); setReply(review.reply ?? ''); }}
-                className="inline-flex items-center gap-2 px-2 py-2 text-sm font-medium text-[#e4cc96] hover:text-[#c6a15b]"
+                className="inline-flex items-center gap-2 px-2 py-2 text-sm font-medium text-[#e4cc96] transition hover:text-[#fffdf8]"
               >
                 <MessageSquareText className="size-4" aria-hidden /> {review.reply ? 'Edit hotel reply' : 'Add hotel reply'}
               </button>

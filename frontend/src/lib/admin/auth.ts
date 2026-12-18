@@ -71,24 +71,24 @@ export async function verifyAdminTokenForEdge(
   if (typeof payload.nbf === 'number' && payload.nbf > now) return null;
 
   const secret = (process.env.JWT_SECRET || process.env.AUTH_SECRET || '').trim();
-  if (secret) {
-    const key = await crypto.subtle.importKey(
-      'raw',
-      encoder.encode(secret),
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['verify'],
-    );
-    const sigBytes = base64UrlToUint8Array(sigSeg);
-    const signingBytes = encoder.encode(`${headerSeg}.${payloadSeg}`);
-    const valid = await crypto.subtle.verify(
-      'HMAC',
-      key,
-      sigBytes.buffer as ArrayBuffer,
-      signingBytes,
-    );
-    if (!valid) return null;
-  }
+  if (!secret) return null;
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    encoder.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['verify'],
+  );
+  const sigBytes = base64UrlToUint8Array(sigSeg);
+  const signingBytes = encoder.encode(`${headerSeg}.${payloadSeg}`);
+  const valid = await crypto.subtle.verify(
+    'HMAC',
+    key,
+    sigBytes.buffer as ArrayBuffer,
+    signingBytes,
+  );
+  if (!valid) return null;
 
   const authorized = isAdminRole(payload.role) || isAllowlistedAdminEmail(payload.email);
   if (!authorized) return null;

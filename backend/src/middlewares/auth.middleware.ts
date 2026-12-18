@@ -22,10 +22,22 @@ function normalizeRole(value: unknown): UserRole | null {
   return null;
 }
 
+const USER_CACHE_TTL_MS = 15_000;
+const userLookupCache = new Map<string, { value: { id: string; email: string; role: UserRole }; expiresAt: number }>();
+
 async function lookupDbUser(
   email: string,
   id?: string,
 ): Promise<{ id: string; email: string; role: UserRole } | null> {
+  const cacheKey = `${email}:${id ?? ''}`;
+  const useCache = !process.env.VITEST;
+  if (useCache) {
+    const cached = userLookupCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+  }
+
   try {
     const pool = getDatabasePool();
     const result = id
@@ -40,11 +52,19 @@ async function lookupDbUser(
 
     const row = result.rows[0];
     if (!row) return null;
-    return {
+    const mapped = {
       id: row.id,
       email: row.email.toLowerCase(),
       role: normalizeRole(row.role) ?? ROLES.GUEST,
     };
+    if (useCache) {
+      userLookupCache.set(cacheKey, { value: mapped, expiresAt: Date.now() + USER_CACHE_TTL_MS });
+      if (userLookupCache.size > 500) {
+        const firstKey = userLookupCache.keys().next().value;
+        if (firstKey) userLookupCache.delete(firstKey);
+      }
+    }
+    return mapped;
   } catch {
     return null;
   }
