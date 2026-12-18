@@ -1,5 +1,7 @@
 export type RoomType =
   | 'executive_premium'
+  | 'executive_premium_suite'
+  | 'mvr_executive_premium_suite'
   | 'president_premium'
   | 'deluxe';
 

@@ -1,7 +1,7 @@
 /* Cancellation rules. Pure functions, so the server enforces them and the UI can explain them.
    TODO: set these to your real policy. */
 
-export const CHECK_IN_TIME_24 = '14:00'; // keep in step with CHECK_IN_TIME in booking-data
+export const CHECK_IN_TIME_24 = '13:00'; // keep in step with CHECK_IN_TIME in booking-data
 export const HOTEL_UTC_OFFSET = '+05:30'; // India Standard Time
 export const CANCEL_CUTOFF_HOURS = 48; // online cancellation closes this long before check-in
 

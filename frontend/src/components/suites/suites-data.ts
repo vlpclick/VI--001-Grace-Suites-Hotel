@@ -3,8 +3,41 @@ import roomCatalog from '@/data/room-catalog.json';
 export const serif =
   'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 
-const roomImage =
-  'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1400&q=80'; // TODO: one real photo per suite in /public
+export const EXTRA_PERSON_CHARGE = 1499;
+export const CHECK_IN_DISPLAY = '1:00 PM';
+export const CHECK_OUT_DISPLAY = '11:00 AM';
+
+const SUITE_META: Record<
+  string,
+  { bed: string; view: string; position: string }
+> = {
+  'executive-premium': {
+    bed: 'Queen / King bed',
+    view: 'City & courtyard light',
+    position: 'center',
+  },
+  'executive-premium-suite': {
+    bed: 'King or Twin beds',
+    view: 'Quiet street & daylight window',
+    position: 'center',
+  },
+  'mvr-executive-premium-suite': {
+    bed: 'King bed + lounge',
+    view: 'Private balcony & city view',
+    position: 'center',
+  },
+};
+
+export const SUITE_GALLERY_CHOICES = [
+  { label: 'Executive King Bedroom', src: '/images/gallery/684714058.jpg' },
+  { label: 'Executive Desk & TV', src: '/images/gallery/684714064.jpg' },
+  { label: 'Suite Lounge & Twin Beds', src: '/images/gallery/684716070.jpg' },
+  { label: 'Twin Accent Bedroom', src: '/images/gallery/684716063.jpg' },
+  { label: 'Private Balcony Suite', src: '/images/gallery/684714922.jpg' },
+  { label: 'Suite Living Lounge', src: '/images/gallery/IMG_2739.jpg' },
+  { label: 'Suite Kitchenette & Bedroom', src: '/images/gallery/684714948.jpg' },
+  { label: 'Quiet Sitting Corner', src: '/images/gallery/684714709.jpg' },
+] as const;
 
 export type Suite = {
   slug: string;
@@ -21,28 +54,42 @@ export type Suite = {
   view: string;
   features: string[];
   image: string;
+  images: string[];
   position: string;
 };
 
 export function createSuiteList(
   rates?: readonly {
+    slug?: string;
     name: string;
     singleRate: number;
     doubleRate: number;
+    description?: string;
+    images?: string[];
     isActive?: boolean;
   }[],
 ): Suite[] {
+  const ratesBySlug = new Map(
+    rates?.filter((r) => Boolean(r.slug)).map((rate) => [rate.slug!, rate]),
+  );
   const ratesByName = new Map(rates?.map((rate) => [rate.name, rate]));
 
-  return roomCatalog.map((room, index) => {
-    const persistedRate = ratesByName.get(room.name);
-    if (rates && !persistedRate) {
-      throw new Error(`Room rate is missing for "${room.name}". Run the database seed script.`);
-    }
+  return roomCatalog.map((room) => {
+    const persistedRate =
+      ratesBySlug.get(room.slug) ?? ratesByName.get(room.name);
+    const meta = SUITE_META[room.slug] ?? {
+      bed: 'King bed',
+      view: 'City view',
+      position: 'center',
+    };
 
     const singleRate = persistedRate?.singleRate ?? room.singleRate;
     const doubleRate = persistedRate?.doubleRate ?? room.doubleRate;
-    const rateDescription = `Single ₹${singleRate.toLocaleString('en-IN')} · Double ₹${doubleRate.toLocaleString('en-IN')} per night.`;
+    const images =
+      persistedRate?.images && persistedRate.images.length > 0
+        ? persistedRate.images
+        : room.images;
+    const rateDescription = `Single ₹${singleRate.toLocaleString('en-IN')} · Double ₹${doubleRate.toLocaleString('en-IN')} per night`;
 
     return {
       slug: room.slug,
@@ -52,26 +99,28 @@ export function createSuiteList(
       active: persistedRate?.isActive ?? true,
       blurb: rateDescription,
       tagline: rateDescription,
-      description: room.description,
-      size: room.sizeSqFt ? `${room.sizeSqFt} sq ft` : 'Please contact us for room details.',
-      bed: 'Please contact us for bed configuration.',
-      sleeps: `Up to ${room.maxGuests} guests`,
-      view: 'Please contact us for view details.',
+      description: persistedRate?.description || room.description,
+      size: room.sizeSqFt ? `${room.sizeSqFt} sq ft` : 'Spacious suite layout',
+      bed: meta.bed,
+      sleeps: `Up to ${room.maxGuests} guests (+₹${EXTRA_PERSON_CHARGE.toLocaleString('en-IN')} extra person)`,
+      view: meta.view,
       features: room.amenities,
-      image: room.images[0] ?? roomImage,
-      position: ['30% center', '60% center', '85% center'][index] ?? 'center',
+      image: images[0] ?? '/images/gallery/684714058.jpg',
+      images,
+      position: meta.position,
     };
   });
 }
 
 export const SUITE_LIST = createSuiteList();
 
-// TODO: real amenities
 export const INCLUDED = [
-  'Air conditioning',
-  'Wi-Fi',
+  'Air conditioning & climate control',
+  'High-speed Wi-Fi',
   'Daily housekeeping',
-  'Tea and coffee',
-  'Fresh towels and linen',
-  'Room service',
+  'Tea & coffee setup',
+  'Fresh towels & crisp linen',
+  'Smart TV & work desk',
+  'In-room dining & room service',
+  'Extra person available at ₹1,499 / night',
 ];

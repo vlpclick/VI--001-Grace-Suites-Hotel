@@ -11,7 +11,7 @@ export default async function RoomsPage() {
   return (
     <ConsoleShell>
       <>
-      <PageHeader title="Rooms & rates" subtitle="Set single and double rates and configure real room inventory." />
+      <PageHeader title="Rooms & rates" subtitle="Manage suite tariffs, cover photos, descriptions, and room inventory." />
       <RatesEditor initial={await ratesStore.list(accessToken)} />
       </>
     </ConsoleShell>

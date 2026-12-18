@@ -4,14 +4,10 @@ import { useRef } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { serif, type Suite } from '@/components/suites/suites-data';
 import { cn } from '@/lib/utils';
+import { useAppDispatch } from '@/store/hooks';
+import { setSelectedRoomId, setSelectedSuite } from '@/store/slices/bookingSlice';
 
-/** Picks the suite in the form and scrolls up to it. */
-function chooseSuite(name: string) {
-  const select = document.getElementById('suite') as HTMLSelectElement | null;
-  if (select) {
-    select.value = name;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  }
+function scrollToReserveForm() {
   const target = document.getElementById('reserve');
   if (!target) return;
   const lenis = (window as unknown as { lenis?: { scrollTo: (t: Element, o?: object) => void } }).lenis;
@@ -20,6 +16,7 @@ function chooseSuite(name: string) {
 }
 
 function SuiteCard({ suite, index }: { suite: Suite; index: number }) {
+  const dispatch = useAppDispatch();
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const inView = useInView(ref, { once: true, margin: '0px 0px -15% 0px' });
@@ -51,7 +48,11 @@ function SuiteCard({ suite, index }: { suite: Suite; index: number }) {
       <p className="mt-1 max-w-[32ch] text-[15px] leading-7 text-muted-foreground">{suite.blurb}</p>
       <button
         type="button"
-        onClick={() => chooseSuite(suite.name)}
+        onClick={() => {
+          dispatch(setSelectedSuite(suite.name));
+          dispatch(setSelectedRoomId(suite.slug));
+          scrollToReserveForm();
+        }}
         className="mt-3 text-sm text-primary underline decoration-primary/40 underline-offset-[6px] transition-colors hover:text-[var(--grace-gold-light)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[var(--grace-gold-light)]"
       >
         Request this suite

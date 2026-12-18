@@ -1,37 +1,59 @@
 'use server';
 
-import { headers } from 'next/headers';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { allow } from '@/components/reservation/rate-limit';
-import { isAuthorizedAdmin } from '@/lib/admin/guard';
-import { createClient } from '@/lib/supabase/server';
+import { ADMIN_COOKIE, isAdminRole, isAllowlistedAdminEmail } from '@/lib/admin/auth';
+import { BackendApiError, backendFetch } from '@/lib/backend-api';
+import { headers } from 'next/headers';
 
 export async function signIn(_prev: { error?: string } | undefined, fd: FormData) {
   const hd = await headers();
   const ip = hd.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  if (!allow(`admin-login:${ip}`, 6)) return { error: 'Too many attempts. Please wait a few minutes.' };
+  if (!allow(`admin-login:${ip}`, 6)) {
+    return { error: 'Too many attempts. Please wait a few minutes.' };
+  }
 
   const email = String(fd.get('email') ?? '').trim().toLowerCase();
   const password = String(fd.get('password') ?? '');
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+  const remember = fd.get('remember') === 'on';
 
-  if (error || !data.user) return { error: 'That email or password is not correct.' };
+  if (!email || !password) {
+    return { error: 'Enter your email and password.' };
+  }
 
-  if (!(await isAuthorizedAdmin(data.user, data.session?.access_token))) {
-    await supabase.auth.signOut();
+  let session: { token: string; email: string; user: { id: string; email: string; role: string } };
+  try {
+    session = await backendFetch('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, remember }),
+    });
+  } catch (error) {
+    if (error instanceof BackendApiError && error.statusCode === 401) {
+      return { error: 'That email or password is not correct.' };
+    }
+    return {
+      error: error instanceof BackendApiError ? error.message : 'Unable to reach authentication service.',
+    };
+  }
+
+  if (!isAdminRole(session.user?.role) && !isAllowlistedAdminEmail(session.user?.email)) {
     return { error: 'This account does not have admin console access.' };
   }
+
+  const maxAge = remember ? 60 * 60 * 24 * 14 : 60 * 60 * 8;
+  (await cookies()).set(ADMIN_COOKIE, session.token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge,
+  });
 
   redirect('/admin');
 }
 
 export async function signOut() {
-  const supabase = await createClient();
-  const { error } = await supabase.auth.signOut();
-  if (error) throw error;
+  (await cookies()).delete(ADMIN_COOKIE);
   redirect('/admin/login');
 }

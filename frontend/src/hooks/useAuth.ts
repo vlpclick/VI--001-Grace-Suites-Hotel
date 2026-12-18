@@ -1,14 +1,23 @@
 'use client';
 
-import { useState } from 'react';
-import { User } from '@/types/user.types';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  clearAuth,
+  selectAuthUser,
+  selectIsAuthenticated,
+  setUser,
+} from '@/store/slices/authSlice';
+import type { User } from '@/types/user.types';
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
+  const dispatch = useAppDispatch();
+  const user = useAppSelector(selectAuthUser);
+  const isAuthenticated = useAppSelector(selectIsAuthenticated);
 
   return {
     user,
-    setUser,
-    isAuthenticated: Boolean(user),
+    setUser: (nextUser: User | null) => dispatch(setUser(nextUser)),
+    logout: () => dispatch(clearAuth()),
+    isAuthenticated,
   };
 }

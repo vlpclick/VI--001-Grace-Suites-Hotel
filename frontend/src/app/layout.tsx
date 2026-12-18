@@ -4,6 +4,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { SITE_CONFIG } from '@/lib/constants';
+import { StoreProvider } from '@/store/StoreProvider';
 import './globals.css';
 import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import { cn } from '@/lib/utils';
@@ -24,10 +25,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={cn('font-sans', manrope.variable, cormorant.variable)}>
       <body>
-        <SmoothScroll />
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <StoreProvider>
+          <SmoothScroll />
+          <Navbar />
+          <main>{children}</main>
+          <Footer />
+        </StoreProvider>
       </body>
     </html>
   );

@@ -24,31 +24,18 @@ interface BackendRoom {
 export async function getSuiteCatalog(): Promise<Suite[]> {
   try {
     const rooms = await backendFetch<BackendRoom[]>('/rooms');
-    const allCatalog = createSuiteList();
+    const catalog = createSuiteList();
+    const bySlug = new Map(rooms.map((room) => [room.slug, room]));
     const byName = new Map(rooms.map((room) => [room.name, room]));
 
-    return allCatalog.map((suite) => {
-      const remote = byName.get(suite.name);
-      if (!remote) {
-        return { ...suite, active: false };
-      }
-      const singleRate = remote.singleRate;
-      const doubleRate = remote.doubleRate;
-      const rateDescription = `Single ₹${singleRate.toLocaleString('en-IN')} · Double ₹${doubleRate.toLocaleString('en-IN')} per night.`;
-      return {
-        ...suite,
-        singleRate,
-        doubleRate,
-        active: remote.isActive,
-        blurb: rateDescription,
-        tagline: rateDescription,
-        description: remote.description || suite.description,
-        size: remote.sizeSqFt ? `${remote.sizeSqFt} sq ft` : suite.size,
-        sleeps: `Up to ${remote.maxGuests} guests`,
-        features: remote.amenities.length ? remote.amenities : suite.features,
-        image: remote.images[0] ?? suite.image,
-      };
-    });
+    const hasSyncedCatalog = catalog.some(
+      (suite) => bySlug.has(suite.slug) || byName.has(suite.name),
+    );
+    if (!hasSyncedCatalog) {
+      return catalog;
+    }
+
+    return createSuiteList(rooms);
   } catch (error) {
     console.warn('[getSuiteCatalog] Falling back to static catalog:', error);
     return createSuiteList();

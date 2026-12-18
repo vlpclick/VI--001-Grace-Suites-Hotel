@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import {
+  resetBookingDraft,
+  selectBookingState,
+  setBookingError,
+  setBookingSubmitting,
+  setBookingSuccess,
+  setGuestsCount,
+  setPaymentMethod,
+  setSelectedRoomId,
+  setSelectedSuite,
+  setStayDates,
+} from '@/store/slices/bookingSlice';
+import { hydrateSuites, roomsSelectors } from '@/store/slices/roomsSlice';
 import { DateRangePicker } from './DateRangePicker';
 import {
   ACCEPTED_PAYMENT_METHODS,
@@ -57,13 +71,26 @@ export function BookingForm({
     data: BookingRequest,
   ) => Promise<{ reference?: string } | void> | { reference?: string } | void;
 }) {
+  const dispatch = useAppDispatch();
+  const booking = useAppSelector(selectBookingState);
+  const mappedRooms = useAppSelector(roomsSelectors.selectAll);
+
   const presetSuite = useSearchParams().get('suite') ?? '';
   const minDate = useMemo(hotelToday, []);
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [submitted, setSubmitted] = useState<BookingRequest | null>(null);
-  const [reference, setReference] = useState('');
+
+  useEffect(() => {
+    dispatch(hydrateSuites(suites));
+  }, [dispatch, suites]);
+
+  useEffect(() => {
+    if (presetSuite && suites.some((suite) => suite.name === presetSuite)) {
+      const matched = suites.find((suite) => suite.name === presetSuite);
+      dispatch(setSelectedSuite(presetSuite));
+      if (matched) dispatch(setSelectedRoomId(matched.slug));
+    }
+  }, [dispatch, presetSuite, suites]);
+
+  const { checkIn, checkOut, status, submittedRequest: submitted, lastReference: reference } = booking;
 
   const nights = nightsBetween(checkIn, checkOut);
 
@@ -79,14 +106,17 @@ export function BookingForm({
     const fd = new FormData(e.currentTarget);
     const data = Object.fromEntries(fd.entries()) as unknown as BookingRequest;
 
-    setStatus('sending');
+    dispatch(setBookingSubmitting());
     try {
       const result = await onSubmit?.(data);
-      setReference(result && 'reference' in result && result.reference ? result.reference : '');
-      setSubmitted(data);
-      setStatus('sent');
-    } catch {
-      setStatus('error');
+      const nextRef = result && 'reference' in result && result.reference ? result.reference : '';
+      dispatch(setBookingSuccess({ reference: nextRef, request: data }));
+    } catch (err) {
+      dispatch(
+        setBookingError(
+          err instanceof Error ? err.message : 'We could not send your request.',
+        ),
+      );
     }
   }
 
@@ -150,11 +180,7 @@ export function BookingForm({
               type="button"
               variant="ghost"
               onClick={() => {
-                setStatus('idle');
-                setSubmitted(null);
-                setReference('');
-                setCheckIn('');
-                setCheckOut('');
+                dispatch(resetBookingDraft());
               }}
               className="w-fit rounded-none px-0 text-primary hover:bg-transparent hover:text-[var(--grace-gold-light)]"
             >
@@ -184,8 +210,7 @@ export function BookingForm({
                 minDate={minDate}
                 error={datesError}
                 onChange={(ci, co) => {
-                  setCheckIn(ci);
-                  setCheckOut(co);
+                  dispatch(setStayDates({ checkIn: ci, checkOut: co }));
                   if (ci && co) setDatesError('');
                 }}
               />
@@ -194,11 +219,30 @@ export function BookingForm({
                 <Label htmlFor="suite" className={labelCls}>
                   Suite
                 </Label>
-                <select id="suite" name="suite" required defaultValue={suites.some((suite) => suite.name === presetSuite) ? presetSuite : ''} className={cn(field, 'cursor-pointer')}>
+                <select
+                  id="suite"
+                  name="suite"
+                  required
+                  value={booking.selectedSuite}
+                  onChange={(e) => {
+                    const suiteName = e.target.value;
+                    dispatch(setSelectedSuite(suiteName));
+                    const matched = mappedRooms.find((room) => room.name === suiteName);
+                    dispatch(setSelectedRoomId(matched?.slug ?? ''));
+                  }}
+                  className={cn(field, 'cursor-pointer')}
+                >
                   <option value="" disabled className="bg-[#120e0b]">
                     Select a suite
                   </option>
-                  {suites.map((s) => (
+                  {(mappedRooms.length > 0
+                    ? mappedRooms.map((r) => ({
+                        name: r.name,
+                        singleRate: r.singleRate ?? r.pricePerNight,
+                        doubleRate: r.doubleRate ?? r.pricePerNight,
+                      }))
+                    : suites
+                  ).map((s) => (
                     <option key={s.name} value={s.name} className="bg-[#120e0b]">
                       {s.name} — ₹{s.singleRate.toLocaleString('en-IN')} single / ₹
                       {s.doubleRate.toLocaleString('en-IN')} double
@@ -210,7 +254,13 @@ export function BookingForm({
                 <Label htmlFor="guests" className={labelCls}>
                   Guests
                 </Label>
-                <select id="guests" name="guests" defaultValue="2" className={cn(field, 'cursor-pointer')}>
+                <select
+                  id="guests"
+                  name="guests"
+                  value={String(booking.guestsCount)}
+                  onChange={(e) => dispatch(setGuestsCount(Number(e.target.value)))}
+                  className={cn(field, 'cursor-pointer')}
+                >
                   {[1, 2].map((n) => (
                     <option key={n} value={n} className="bg-[#120e0b]">
                       {n} {n === 1 ? 'guest' : 'guests'}
@@ -226,7 +276,8 @@ export function BookingForm({
                 <select
                   id="paymentMethod"
                   name="paymentMethod"
-                  defaultValue="PAY_AT_HOTEL"
+                  value={booking.paymentMethod}
+                  onChange={(e) => dispatch(setPaymentMethod(e.target.value as BookingPaymentMethod))}
                   className={cn(field, 'cursor-pointer')}
                 >
                   {ACCEPTED_PAYMENT_METHODS.map((method) => (

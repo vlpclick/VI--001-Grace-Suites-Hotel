@@ -10,17 +10,17 @@ import { SITE_CONFIG } from '@/lib/constants';
 const suiteStories = [
   {
     number: '01',
-    name: 'The Deluxe King',
-    description: 'A considered retreat for a restorative night and a slower morning.',
+    name: 'Executive Premium',
+    description: 'A considered retreat with crisp accents, plush bedding, and a calm morning rhythm.',
     image: '/images/gallery/684714058.jpg',
-    href: '/rooms/deluxe-room',
+    href: '/rooms/executive-premium',
   },
   {
     number: '02',
-    name: 'The Executive Suite',
-    description: 'A little more room to settle in, make plans, or simply pause.',
-    image: '/images/gallery/684716063.jpg',
-    href: '/rooms/executive-premium-room',
+    name: 'MVR Executive Premium Suite',
+    description: 'Our signature suite with a private balcony, lounge seating, and extra room to unwind.',
+    image: '/images/gallery/684714922.jpg',
+    href: '/rooms/mvr-executive-premium-suite',
   },
 ];
 

@@ -3,7 +3,12 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { getSuiteBySlug } from '@/lib/rooms/catalog';
-import { serif } from '@/components/suites/suites-data';
+import {
+  CHECK_IN_DISPLAY,
+  CHECK_OUT_DISPLAY,
+  EXTRA_PERSON_CHARGE,
+  serif,
+} from '@/components/suites/suites-data';
 import { cn } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -27,15 +32,32 @@ export default async function RoomDetailPage({ params }: RoomDetailPageProps) {
   const suite = await getSuiteBySlug(slug);
   if (!suite) notFound();
 
+  const photos = suite.images.length > 0 ? suite.images : [suite.image];
+
   return (
     <main className="min-h-screen bg-[#080808] px-[6vw] pb-24 pt-32 text-[#F4F0E8]">
-      <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-2 md:items-center">
-        <div
-          role="img"
-          aria-label={suite.name}
-          className="aspect-[4/3] w-full border border-primary/40 bg-cover"
-          style={{ backgroundImage: `url("${suite.image}")`, backgroundPosition: suite.position }}
-        />
+      <div className="mx-auto grid max-w-5xl gap-12 md:grid-cols-2 md:items-start">
+        <div className="space-y-3">
+          <div
+            role="img"
+            aria-label={suite.name}
+            className="aspect-[4/3] w-full border border-primary/40 bg-cover bg-center"
+            style={{ backgroundImage: `url("${photos[0]}")`, backgroundPosition: suite.position }}
+          />
+          {photos.length > 1 && (
+            <div className="grid grid-cols-3 gap-3">
+              {photos.slice(1).map((img, idx) => (
+                <div
+                  key={img}
+                  role="img"
+                  aria-label={`${suite.name} view ${idx + 2}`}
+                  className="aspect-[4/3] border border-white/15 bg-cover bg-center"
+                  style={{ backgroundImage: `url("${img}")` }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
         <div>
           <Link
             href="/suites"
@@ -46,27 +68,46 @@ export default async function RoomDetailPage({ params }: RoomDetailPageProps) {
           <h1 className={cn(serif, 'mt-5 text-4xl font-normal tracking-tight md:text-5xl')}>
             {suite.name}
           </h1>
-          <p className={cn(serif, 'mt-3 text-xl text-[var(--grace-gold-light)]')}>{suite.tagline}</p>
+          <p className={cn(serif, 'mt-3 text-xl text-[var(--grace-gold-light)]')}>
+            {suite.tagline}
+          </p>
           <p className="mt-5 text-[15px] leading-7 text-muted-foreground">{suite.description}</p>
 
           <dl className="mt-8 grid grid-cols-2 gap-6 border-t border-border pt-6 text-sm">
             <div>
               <dt className="text-muted-foreground">Single occupancy</dt>
-              <dd className="mt-1 text-foreground">₹{suite.singleRate.toLocaleString('en-IN')} / night</dd>
+              <dd className="mt-1 text-foreground">
+                ₹{suite.singleRate.toLocaleString('en-IN')} / night
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Double occupancy</dt>
-              <dd className="mt-1 text-foreground">₹{suite.doubleRate.toLocaleString('en-IN')} / night</dd>
+              <dd className="mt-1 text-foreground">
+                ₹{suite.doubleRate.toLocaleString('en-IN')} / night
+              </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Capacity</dt>
-              <dd className="mt-1 text-foreground">{suite.sleeps}</dd>
+              <dt className="text-muted-foreground">Extra person</dt>
+              <dd className="mt-1 text-foreground">
+                ₹{EXTRA_PERSON_CHARGE.toLocaleString('en-IN')} / night
+              </dd>
             </div>
             <div>
-              <dt className="text-muted-foreground">Size</dt>
-              <dd className="mt-1 text-foreground">{suite.size}</dd>
+              <dt className="text-muted-foreground">Check-in / Check-out</dt>
+              <dd className="mt-1 text-foreground">
+                {CHECK_IN_DISPLAY} / {CHECK_OUT_DISPLAY}
+              </dd>
             </div>
           </dl>
+
+          <ul className="mt-6 grid gap-1.5 border-t border-border pt-6 text-sm text-muted-foreground">
+            {suite.features.map((feature) => (
+              <li key={feature} className="flex items-center gap-3">
+                <span aria-hidden className="h-px w-4 bg-primary" />
+                {feature}
+              </li>
+            ))}
+          </ul>
 
           <Link
             href={`/booking?suite=${encodeURIComponent(suite.name)}`}

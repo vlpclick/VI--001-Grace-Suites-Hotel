@@ -30,15 +30,33 @@ export async function saveRates(next: Rate[]) {
   }
 
   try {
-    await ratesStore.saveAll(next, accessToken);
+    const rates = await ratesStore.saveAll(next, accessToken);
     revalidatePath('/admin/rooms');
     revalidatePath('/suites');
     revalidatePath('/booking');
-    return { ok: true };
+    revalidatePath('/');
+    return { ok: true, rates };
   } catch (error) {
     return {
       ok: false,
       message: error instanceof BackendApiError ? error.message : 'Could not save. Please try again.',
+    };
+  }
+}
+
+export async function syncRoomsCatalog() {
+  const { accessToken } = await requireAdmin();
+  try {
+    const rates = await ratesStore.syncCatalog(accessToken);
+    revalidatePath('/admin/rooms');
+    revalidatePath('/suites');
+    revalidatePath('/booking');
+    revalidatePath('/');
+    return { ok: true as const, rates };
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof BackendApiError ? error.message : 'Could not sync room catalog.',
     };
   }
 }
