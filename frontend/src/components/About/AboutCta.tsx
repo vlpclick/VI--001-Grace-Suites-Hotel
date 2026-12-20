@@ -5,11 +5,11 @@ import { cn } from '@/lib/utils';
 
 export function AboutCta() {
   return (
-    <section className="border-t border-border bg-card px-[6vw] py-[clamp(72px,9vw,120px)] text-center">
+    <section className="border-t border-[#94733B]/20 bg-[#F4F0E8] px-[6vw] py-[clamp(72px,9vw,120px)] text-center text-[#080808]">
       <h2 className={cn(serif, 'text-4xl font-normal tracking-tight md:text-6xl')}>
         Come and see for yourself
       </h2>
-      <p className="mx-auto mt-4 max-w-[40ch] text-[15px] leading-7 text-muted-foreground">
+      <p className="mx-auto mt-4 max-w-[40ch] text-[15px] leading-7 text-[#57534B]">
         Send us your dates and we will reply with availability and the rate.
       </p>
       <Button

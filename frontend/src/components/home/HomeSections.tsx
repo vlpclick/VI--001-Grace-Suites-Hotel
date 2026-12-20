@@ -276,17 +276,17 @@ export function HomeSections() {
         </div>
       </section>
 
-      <section className="booking-close flex min-h-[510px] flex-col items-center justify-center bg-[radial-gradient(ellipse_at_50%_100%,rgb(198_161_91_/_12%),transparent_55%),#151515] px-6 py-24 text-center" aria-labelledby="booking-close-title">
-        <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">Your time begins here</p>
+      <section className="booking-close flex min-h-[510px] flex-col items-center justify-center bg-[#F4F0E8] px-6 py-24 text-center text-[#080808]" aria-labelledby="booking-close-title">
+        <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#94733B]">Your time begins here</p>
         <h2 id="booking-close-title" className="mt-5 max-w-4xl font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
-          Your exceptional stay <em className="font-normal text-[#E4CC96]">starts with a hello.</em>
+          Your exceptional stay <em className="font-normal text-[#94733B]">starts with a hello.</em>
         </h2>
-        <p className="mt-5 max-w-lg text-[13px] leading-7 text-[#F4F0E8]/70">Tell us what brings you to Kanpur. We’ll be glad to help you plan your stay.</p>
+        <p className="mt-5 max-w-lg text-[13px] leading-7 text-[#57534B]">Tell us what brings you to Kanpur. We’ll be glad to help you plan your stay.</p>
         <div className="booking-close-actions mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-7">
           <Link href="/booking" className="gold-button inline-flex min-h-12 items-center gap-3 bg-[#C6A15B] px-6 text-[9px] uppercase tracking-[0.16em] text-[#080808] no-underline transition-colors hover:bg-[#E4CC96]">
             Book your stay <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
           </Link>
-          <Link href="/contact" className="text-link inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]">
+          <Link href="/contact" className="text-link inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#080808] no-underline hover:text-[#94733B]">
             Make an enquiry <ArrowUpRight aria-hidden="true" />
           </Link>
         </div>
