@@ -223,10 +223,17 @@ html.lenis body {
 }
 
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 10;
-  background: var(--grace-ink);
+  background: transparent;
   color: #fffdf8;
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+
+.site-header.is-scrolled {
+  background: var(--grace-ink);
+  box-shadow: 0 1px 0 rgb(228 204 150 / 18%), 0 8px 30px rgb(8 8 8 / 24%);
 }
 
 .site-nav {
@@ -312,9 +319,13 @@ html.lenis body {
 }
 
 body:has(.home-hero) .site-header {
-  position: absolute;
+  position: fixed;
   inset: 0 0 auto;
-  background: linear-gradient(180deg, rgb(15 13 11 / 65%), transparent);
+  background: transparent;
+}
+
+body:has(.home-hero) .site-header.is-scrolled {
+  background: var(--grace-ink);
 }
 
 .home-hero {

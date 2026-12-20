@@ -3,7 +3,12 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { allow } from '@/components/reservation/rate-limit';
-import { ADMIN_COOKIE, isAdminRole, isAllowlistedAdminEmail } from '@/lib/admin/auth';
+import {
+  ADMIN_COOKIE,
+  ADMIN_REFRESH_COOKIE,
+  isAdminRole,
+  isAllowlistedAdminEmail,
+} from '@/lib/admin/auth';
 import { BackendApiError, backendFetch } from '@/lib/backend-api';
 import { headers } from 'next/headers';
 
@@ -22,7 +27,12 @@ export async function signIn(_prev: { error?: string } | undefined, fd: FormData
     return { error: 'Enter your email and password.' };
   }
 
-  let session: { token: string; email: string; user: { id: string; email: string; role: string } };
+  let session: {
+    token: string;
+    refreshToken: string;
+    email: string;
+    user: { id: string; email: string; role: string };
+  };
   try {
     session = await backendFetch('/auth/login', {
       method: 'POST',
@@ -49,11 +59,33 @@ export async function signIn(_prev: { error?: string } | undefined, fd: FormData
     path: '/',
     maxAge,
   });
+  (await cookies()).set(ADMIN_REFRESH_COOKIE, session.refreshToken, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: remember ? 60 * 60 * 24 * 30 : 60 * 60 * 8,
+  });
 
   redirect('/admin');
 }
 
 export async function signOut() {
-  (await cookies()).delete(ADMIN_COOKIE);
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ADMIN_COOKIE)?.value;
+  try {
+    if (token) {
+      await backendFetch('/auth/logout', {
+        method: 'POST',
+        token,
+        body: JSON.stringify({}),
+      });
+    }
+  } catch (error) {
+    console.error('Unable to revoke the admin session.', error);
+  } finally {
+    cookieStore.delete(ADMIN_COOKIE);
+    cookieStore.delete(ADMIN_REFRESH_COOKIE);
+  }
   redirect('/admin/login');
 }

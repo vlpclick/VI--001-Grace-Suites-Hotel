@@ -8,6 +8,14 @@ import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants';
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const updateScrolled = () => setIsScrolled(window.scrollY > 24);
+    updateScrolled();
+    window.addEventListener('scroll', updateScrolled, { passive: true });
+    return () => window.removeEventListener('scroll', updateScrolled);
+  }, []);
 
   useEffect(() => {
     if (!isMenuOpen) return;
@@ -26,19 +34,23 @@ export function Navbar() {
     };
   }, [isMenuOpen]);
 
+  const useLightText = true;
+
   return (
-    <header className={`site-header${isMenuOpen ? ' menu-open' : ''}`}>
+    <header className={`site-header${isMenuOpen ? ' menu-open' : ''}${isScrolled ? ' is-scrolled' : ''}`}>
       <nav aria-label="Main Navigation" className="site-nav">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3 text-[#F4F0E8] no-underline"
+          className={`flex shrink-0 items-center gap-3 no-underline ${useLightText ? 'text-[#F4F0E8]' : 'text-[#080808]'}`}
           aria-label={`${SITE_CONFIG.name} by MVR home`}
           onClick={() => setIsMenuOpen(false)}
         >
           <Crown aria-hidden="true" className="h-7 w-7 text-[#C6A15B]" />
           <span className="grid gap-1">
             <span className="font-heading text-base uppercase tracking-[0.16em] sm:text-lg">Grace Suites</span>
-            <span className="text-[10px] uppercase tracking-[0.32em] text-[#E4CC96]">By MVR</span>
+            <span className={`text-[10px] uppercase tracking-[0.32em] ${useLightText ? 'text-[#E4CC96]' : 'text-[#94733B]'}`}>
+              By MVR
+            </span>
           </span>
         </Link>
         <ul
@@ -53,7 +65,11 @@ export function Navbar() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="text-[10px] uppercase tracking-[0.2em] text-[#F4F0E8]/75 transition-colors hover:text-[#E4CC96] max-lg:font-heading max-lg:text-4xl max-lg:text-[#F4F0E8]"
+                className={`text-[10px] uppercase tracking-[0.2em] transition-colors max-lg:font-heading max-lg:text-4xl ${
+                  useLightText
+                    ? 'text-[#F4F0E8]/75 hover:text-[#E4CC96] max-lg:text-[#F4F0E8]'
+                    : 'text-[#080808]/75 hover:text-[#94733B]'
+                }`}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {item.label}
@@ -63,7 +79,9 @@ export function Navbar() {
           <li>
             <Link
               href="/booking"
-              className={`${buttonVariants({ variant: 'default', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#C6A15B]/80 px-3 text-[10px] uppercase tracking-[0.16em] text-[#F4F0E8] sm:min-h-10 sm:px-5`}
+              className={`${buttonVariants({ variant: 'default', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#C6A15B]/80 px-3 text-[10px] uppercase tracking-[0.16em] sm:min-h-10 sm:px-5 ${
+                useLightText ? 'text-[#F4F0E8]' : 'text-[#080808]'
+              }`}
               onClick={() => setIsMenuOpen(false)}
             >
               Book now
@@ -72,7 +90,9 @@ export function Navbar() {
           <li>
             <Link
               href="/reservation"
-              className={`${buttonVariants({ variant: 'outline', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#E4CC96]/50 px-3 text-[10px] uppercase tracking-[0.12em] text-[#F4F0E8] sm:min-h-10 sm:px-4`}
+              className={`${buttonVariants({ variant: 'outline', size: 'sm' })} nav-booking-link min-h-9 rounded-none border border-[#E4CC96]/50 px-3 text-[10px] uppercase tracking-[0.12em] sm:min-h-10 sm:px-4 ${
+                useLightText ? 'text-[#F4F0E8]' : 'text-[#080808]'
+              }`}
               aria-label="Manage or cancel your reservation"
               onClick={() => setIsMenuOpen(false)}
             >
@@ -84,7 +104,9 @@ export function Navbar() {
         <div className="flex shrink-0 items-center">
           <button
             type="button"
-            className="relative z-[102] inline-flex h-9 w-9 items-center justify-center border border-[#E4CC96]/45 bg-transparent text-[#F4F0E8] lg:hidden"
+            className={`relative z-[102] inline-flex h-9 w-9 items-center justify-center border border-[#E4CC96]/45 bg-transparent lg:hidden ${
+              useLightText ? 'text-[#F4F0E8]' : 'text-[#080808]'
+            }`}
             aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={isMenuOpen}
             aria-controls="site-navigation-links"

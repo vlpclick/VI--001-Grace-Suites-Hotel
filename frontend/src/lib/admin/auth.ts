@@ -1,4 +1,5 @@
 export const ADMIN_COOKIE = 'gs_admin_token';
+export const ADMIN_REFRESH_COOKIE = 'gs_admin_refresh';
 
 const encoder = new TextEncoder();
 
