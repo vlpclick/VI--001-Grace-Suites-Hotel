@@ -12,6 +12,17 @@ function shouldUseSsl(connectionString: string): boolean {
 }
 
 async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
+  const emailVerificationColumn = await databasePool.query<{ exists: boolean }>(
+    `SELECT EXISTS (
+       SELECT 1
+       FROM information_schema.columns
+       WHERE table_schema = current_schema()
+         AND table_name = 'users'
+         AND column_name = 'emailVerifiedAt'
+     ) AS exists`,
+  );
+  const shouldVerifyExistingUsers = !emailVerificationColumn.rows[0]?.exists;
+
   await databasePool.query(`
     DO $$ BEGIN
       CREATE TYPE "user_role" AS ENUM ('GUEST', 'STAFF', 'ADMIN');
@@ -38,6 +49,7 @@ async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
       "email" TEXT NOT NULL,
       "phone" TEXT,
       "passwordHash" TEXT,
+      "emailVerifiedAt" TIMESTAMP(3),
       "role" "user_role" NOT NULL DEFAULT 'GUEST',
       "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
       "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -45,6 +57,44 @@ async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS "users_email_key" ON "users"("email");
     CREATE INDEX IF NOT EXISTS "users_email_idx" ON "users"("email");
+    ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "emailVerifiedAt" TIMESTAMP(3);
+
+    CREATE TABLE IF NOT EXISTS "auth_sessions" (
+      "id" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "tokenHash" TEXT NOT NULL,
+      "expiresAt" TIMESTAMP(3) NOT NULL,
+      "revokedAt" TIMESTAMP(3),
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "auth_sessions_pkey" PRIMARY KEY ("id"),
+      CONSTRAINT "auth_sessions_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS "auth_sessions_tokenHash_key" ON "auth_sessions"("tokenHash");
+    CREATE INDEX IF NOT EXISTS "auth_sessions_userId_idx" ON "auth_sessions"("userId");
+
+    CREATE TABLE IF NOT EXISTS "auth_tokens" (
+      "id" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "purpose" TEXT NOT NULL,
+      "tokenHash" TEXT NOT NULL,
+      "expiresAt" TIMESTAMP(3) NOT NULL,
+      "usedAt" TIMESTAMP(3),
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "auth_tokens_pkey" PRIMARY KEY ("id"),
+      CONSTRAINT "auth_tokens_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS "auth_tokens_tokenHash_key" ON "auth_tokens"("tokenHash");
+    CREATE INDEX IF NOT EXISTS "auth_tokens_userId_purpose_idx" ON "auth_tokens"("userId", "purpose");
+
+    CREATE TABLE IF NOT EXISTS "rate_limits" (
+      "key" TEXT NOT NOT NULL,
+      "windowStart" TIMESTAMP(3) NOT NULL,
+      "count" INTEGER NOT NULL,
+      "expiresAt" TIMESTAMP(3) NOT NULL,
+      CONSTRAINT "rate_limits_pkey" PRIMARY KEY ("key", "windowStart")
+    );
+    CREATE INDEX IF NOT EXISTS "rate_limits_expiresAt_idx" ON "rate_limits"("expiresAt");
 
     CREATE TABLE IF NOT EXISTS "rooms" (
       "id" TEXT NOT NULL,
@@ -137,6 +187,12 @@ async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
     );
   `);
 
+  if (shouldVerifyExistingUsers) {
+    await databasePool.query(
+      'UPDATE "users" SET "emailVerifiedAt" = CURRENT_TIMESTAMP WHERE "emailVerifiedAt" IS NULL',
+    );
+  }
+
   await databasePool.query(
     `INSERT INTO "hotel_info" (id, name, currency, "createdAt", "updatedAt")
      VALUES ('main', 'Grace Suites Hotel', 'INR', NOW(), NOW())
@@ -180,8 +236,8 @@ async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
     if (!existingAdmin.rowCount) {
       const passwordHash = await hashPassword(env.adminPassword);
       await databasePool.query(
-        `INSERT INTO "users" (id, "fullName", email, "passwordHash", role, "createdAt", "updatedAt")
-         VALUES ($1, 'Grace Suites Admin', $2, $3, 'ADMIN', NOW(), NOW())`,
+        `INSERT INTO "users" (id, "fullName", email, "passwordHash", "emailVerifiedAt", role, "createdAt", "updatedAt")
+         VALUES ($1, 'Grace Suites Admin', $2, $3, NOW(), 'ADMIN', NOW(), NOW())`,
         [randomUUID(), env.adminEmail, passwordHash],
       );
     }

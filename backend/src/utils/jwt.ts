@@ -5,6 +5,7 @@ export interface JwtPayload {
   sub?: string;
   email?: string;
   role?: string;
+  sessionId?: string;
   exp?: number;
   nbf?: number;
   iat?: number;

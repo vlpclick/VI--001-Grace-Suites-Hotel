@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { getDatabasePool } from '../config/database';
 import { ApiError } from '../utils/ApiError';
 
 interface RateLimitOptions {
@@ -57,8 +58,45 @@ export function createRateLimiter({
       next(new ApiError(429, 'Too many requests. Please wait a few minutes and try again.'));
       return;
     }
-
     next();
+  };
+}
+
+export function createDatabaseRateLimiter({
+  windowMs = DEFAULT_WINDOW_MS,
+  max = 120,
+  keyPrefix = 'global',
+}: RateLimitOptions = {}) {
+  return async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const now = Date.now();
+      const windowStart = new Date(Math.floor(now / windowMs) * windowMs);
+      const expiresAt = new Date(windowStart.getTime() + windowMs);
+      const key = `${keyPrefix}:${req.ip || 'unknown'}`;
+      const result = await getDatabasePool().query<{ count: number }>(
+        `WITH upsert AS (
+           INSERT INTO "rate_limits" ("key", "windowStart", count, "expiresAt")
+           VALUES ($1, $2, 1, $3)
+           ON CONFLICT ("key", "windowStart") DO UPDATE
+             SET count = "rate_limits".count + 1,
+                 "expiresAt" = GREATEST("rate_limits"."expiresAt", EXCLUDED."expiresAt")
+           RETURNING count
+         ),
+         cleanup AS (
+           DELETE FROM "rate_limits" WHERE "expiresAt" < NOW() RETURNING 1
+         )
+         SELECT count FROM upsert`,
+        [key, windowStart, expiresAt],
+      );
+
+      if ((result.rows[0]?.count ?? 0) > max) {
+        next(new ApiError(429, 'Too many requests. Please wait a few minutes and try again.'));
+        return;
+      }
+      next();
+    } catch (error) {
+      next(error);
+    }
   };
 }
 

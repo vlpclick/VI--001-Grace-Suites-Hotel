@@ -45,9 +45,19 @@ describe('auth & role middlewares', () => {
   });
 
   it('attaches verified user and blocks non-admin roles with 403', async () => {
-    const token = signLocalJwt({ sub: 'usr_1', email: 'guest@example.com', role: ROLES.GUEST });
+    const token = signLocalJwt({
+      sub: 'usr_1',
+      email: 'guest@example.com',
+      role: ROLES.GUEST,
+      sessionId: 'session_1',
+    });
     queryMock.mockResolvedValueOnce({
-      rows: [{ id: 'usr_1', email: 'guest@example.com', role: 'GUEST' }],
+      rows: [{
+        id: 'usr_1',
+        email: 'guest@example.com',
+        role: 'GUEST',
+        sessionId: 'session_1',
+      }],
     });
 
     const req = { headers: { authorization: `Bearer ${token}` } } as AuthenticatedRequest;
@@ -56,7 +66,12 @@ describe('auth & role middlewares', () => {
     await authenticate(req, {} as Response, nextAuth as unknown as NextFunction);
 
     expect(nextAuth).toHaveBeenCalledWith();
-    expect(req.user).toEqual({ id: 'usr_1', email: 'guest@example.com', role: ROLES.GUEST });
+    expect(req.user).toEqual({
+      id: 'usr_1',
+      email: 'guest@example.com',
+      role: ROLES.GUEST,
+      sessionId: 'session_1',
+    });
 
     const nextRole = vi.fn();
     authorizeRoles(ROLES.ADMIN, ROLES.STAFF)(req, {} as Response, nextRole as unknown as NextFunction);

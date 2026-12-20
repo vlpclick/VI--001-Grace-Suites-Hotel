@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { checkDatabaseHealth } from '../config/database';
 import { PAYMENT_METHOD_OPTIONS } from '../constants/paymentMethods';
-import { createRateLimiter } from '../middlewares/rateLimit.middleware';
+import { createDatabaseRateLimiter } from '../middlewares/rateLimit.middleware';
 import { hotelService } from '../services/hotel.service';
 import { ApiResponse } from '../utils/ApiResponse';
 import { asyncHandler } from '../utils/asyncHandler';
@@ -15,7 +15,7 @@ import reservationRoutes from './reservation.routes';
 import roomRoutes from './room.routes';
 
 const router = Router();
-const authLimiter = createRateLimiter({ max: 20, windowMs: 10 * 60_000, keyPrefix: 'auth' });
+const authLimiter = createDatabaseRateLimiter({ max: 20, windowMs: 10 * 60_000, keyPrefix: 'auth' });
 
 router.get(
   '/health',

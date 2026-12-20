@@ -10,6 +10,7 @@ export interface AuthenticatedRequest extends Request {
     id: string;
     email: string;
     role: UserRole;
+    sessionId: string;
   };
 }
 
@@ -22,52 +23,33 @@ function normalizeRole(value: unknown): UserRole | null {
   return null;
 }
 
-const USER_CACHE_TTL_MS = 15_000;
-const userLookupCache = new Map<string, { value: { id: string; email: string; role: UserRole }; expiresAt: number }>();
-
 async function lookupDbUser(
   email: string,
-  id?: string,
-): Promise<{ id: string; email: string; role: UserRole } | null> {
-  const cacheKey = `${email}:${id ?? ''}`;
-  const useCache = !process.env.VITEST;
-  if (useCache) {
-    const cached = userLookupCache.get(cacheKey);
-    if (cached && cached.expiresAt > Date.now()) {
-      return cached.value;
-    }
-  }
+  id: string,
+  sessionId: string,
+): Promise<{ id: string; email: string; role: UserRole; sessionId: string } | null> {
+  const pool = getDatabasePool();
+  const result = await pool.query<{ id: string; email: string; role: string; sessionId: string }>(
+    `SELECT u.id, u.email, u.role, s.id AS "sessionId"
+     FROM "users" u
+     JOIN "auth_sessions" s
+       ON s.id = $3
+      AND s."userId" = u.id
+      AND s."revokedAt" IS NULL
+      AND s."expiresAt" > NOW()
+     WHERE u.id = $1 OR LOWER(u.email) = LOWER($2)
+     LIMIT 1`,
+    [id, email, sessionId],
+  );
 
-  try {
-    const pool = getDatabasePool();
-    const result = id
-      ? await pool.query<{ id: string; email: string; role: string }>(
-          'SELECT id, email, role FROM "users" WHERE id = $1 OR LOWER(email) = LOWER($2) LIMIT 1',
-          [id, email],
-        )
-      : await pool.query<{ id: string; email: string; role: string }>(
-          'SELECT id, email, role FROM "users" WHERE LOWER(email) = LOWER($1) LIMIT 1',
-          [email],
-        );
-
-    const row = result.rows[0];
-    if (!row) return null;
-    const mapped = {
-      id: row.id,
-      email: row.email.toLowerCase(),
-      role: normalizeRole(row.role) ?? ROLES.GUEST,
-    };
-    if (useCache) {
-      userLookupCache.set(cacheKey, { value: mapped, expiresAt: Date.now() + USER_CACHE_TTL_MS });
-      if (userLookupCache.size > 500) {
-        const firstKey = userLookupCache.keys().next().value;
-        if (firstKey) userLookupCache.delete(firstKey);
-      }
-    }
-    return mapped;
-  } catch {
-    return null;
-  }
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    email: row.email.toLowerCase(),
+    role: normalizeRole(row.role) ?? ROLES.GUEST,
+    sessionId: row.sessionId,
+  };
 }
 
 export async function authenticate(
@@ -89,13 +71,13 @@ export async function authenticate(
 
   try {
     const localPayload = verifyLocalJwt(token);
-    if (!localPayload || !localPayload.sub || !localPayload.email) {
+    if (!localPayload || !localPayload.sub || !localPayload.email || !localPayload.sessionId) {
       next(new ApiError(401, 'Invalid or expired authentication token.'));
       return;
     }
 
     const email = localPayload.email.trim().toLowerCase();
-    const dbUser = await lookupDbUser(email, localPayload.sub);
+    const dbUser = await lookupDbUser(email, localPayload.sub, localPayload.sessionId);
     if (!dbUser) {
       next(new ApiError(401, 'Authenticated user account no longer exists.'));
       return;
@@ -105,6 +87,7 @@ export async function authenticate(
       id: dbUser.id,
       email: dbUser.email,
       role: env.adminEmails.has(dbUser.email) ? ROLES.ADMIN : dbUser.role,
+      sessionId: dbUser.sessionId,
     };
     next();
   } catch (error) {
