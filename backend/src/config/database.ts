@@ -88,7 +88,7 @@ async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
     CREATE INDEX IF NOT EXISTS "auth_tokens_userId_purpose_idx" ON "auth_tokens"("userId", "purpose");
 
     CREATE TABLE IF NOT EXISTS "rate_limits" (
-      "key" TEXT NOT NOT NULL,
+      "key" TEXT NOT NULL,
       "windowStart" TIMESTAMP(3) NOT NULL,
       "count" INTEGER NOT NULL,
       "expiresAt" TIMESTAMP(3) NOT NULL,
