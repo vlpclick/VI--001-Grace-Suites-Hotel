@@ -75,7 +75,7 @@ export const contactService = {
       subject.length > 160 ||
       phone.length > 30 ||
       !message ||
-      message.length > 5000
+      message.length > 5001
     ) {
       throw new ApiError(400, 'Please provide a name, valid email, subject, and message.');
     }

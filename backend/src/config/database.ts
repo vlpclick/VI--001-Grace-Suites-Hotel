@@ -8,7 +8,19 @@ import { logger } from './logger';
 let pool: Pool | undefined;
 
 function shouldUseSsl(connectionString: string): boolean {
-  return connectionString.includes('sslmode=require') || connectionString.includes('ssl=true');
+  return /(?:[?&])sslmode=(?:require|verify-full|verify-ca)(?:&|$)/i.test(connectionString)
+    || connectionString.includes('ssl=true');
+}
+
+function useExplicitSslVerification(connectionString: string): string {
+  const url = new URL(connectionString);
+  const sslMode = url.searchParams.get('sslmode')?.toLowerCase();
+  if (!sslMode || !['require', 'prefer', 'verify-ca'].includes(sslMode)) {
+    return connectionString;
+  }
+
+  url.searchParams.set('sslmode', 'verify-full');
+  return url.toString();
 }
 
 async function ensureSchemaAndDefaults(databasePool: Pool): Promise<void> {
@@ -250,7 +262,7 @@ export async function connectDatabase(): Promise<void> {
   }
 
   const databasePool = new Pool({
-    connectionString: env.databaseUrl,
+    connectionString: useExplicitSslVerification(env.databaseUrl),
     max: 10,
     idleTimeoutMillis: 30_000,
     keepAlive: true,
