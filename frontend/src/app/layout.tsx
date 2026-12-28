@@ -6,15 +6,6 @@ import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { SITE_CONFIG } from '@/lib/constants';
 import { StoreProvider } from '@/store/StoreProvider';
 import './globals.css';
-import { Cormorant_Garamond, Manrope } from 'next/font/google';
-import { cn } from '@/lib/utils';
-
-const manrope = Manrope({ subsets: ['latin'], variable: '--font-body' });
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-display',
-});
 
 export const metadata: Metadata = {
   title: SITE_CONFIG.name,
@@ -23,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={cn('font-sans', manrope.variable, cormorant.variable)}>
+    <html lang="en" className="font-sans">
       <body>
         <StoreProvider>
           <SmoothScroll />

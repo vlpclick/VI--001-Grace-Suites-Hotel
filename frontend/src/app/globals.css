@@ -5,6 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
   --grace-ink: #080808;
   --grace-charcoal: #151515;
   --grace-gold: #c6a15b;

@@ -13,14 +13,6 @@ interface RefreshResponse {
   };
 }
 
-function backendBaseUrl(): string {
-  return (
-    process.env.BACKEND_URL ||
-    process.env.NEXT_PUBLIC_BACKEND_URL ||
-    'http://127.0.0.1:5001'
-  ).replace(/\/+$/, '');
-}
-
 export async function middleware(req: NextRequest) {
   const token = req.cookies.get(ADMIN_COOKIE)?.value;
   const verified = await verifyAdminTokenForEdge(token);
@@ -43,7 +35,8 @@ export async function middleware(req: NextRequest) {
   const refreshToken = req.cookies.get(ADMIN_REFRESH_COOKIE)?.value;
   if (refreshToken) {
     try {
-      const response = await fetch(`${backendBaseUrl()}/api/v1/auth/refresh`, {
+      const refreshUrl = new URL('/api/v1/auth/refresh', req.url);
+      const response = await fetch(refreshUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken }),
