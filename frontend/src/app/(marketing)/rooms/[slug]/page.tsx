@@ -25,6 +25,10 @@ export async function generateMetadata({ params }: RoomDetailPageProps): Promise
   };
 }
 
+const PANORAMA_BY_SLUG: Record<string, string> = {
+  'executive-premium-suite': '/images/panoramas/executive-premium-suite-360.jpg',
+};
+
 export default async function RoomDetailPage({ params }: RoomDetailPageProps) {
   const { slug } = await params;
   const catalog = await getSuiteCatalog();
@@ -49,6 +53,7 @@ export default async function RoomDetailPage({ params }: RoomDetailPageProps) {
       src,
       alt: `${suite.name} photo ${index + 1}`,
     })),
+    panorama: PANORAMA_BY_SLUG[suite.slug],
   };
 
   const others: OtherRoom[] = catalog

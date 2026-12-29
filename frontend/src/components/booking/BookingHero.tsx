@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ShinyText } from '@/components/effects/ShinyText';
 import { ROOM_IMAGE, serif } from '@/components/booking/booking-data';
 import { cn } from '@/lib/utils';
 
@@ -35,6 +36,9 @@ export function BookingHero() {
         style={reduce ? undefined : { y: textY, opacity: textOpacity }}
         className="mx-auto w-full max-w-5xl"
       >
+        <p className="mb-3 text-[10px] uppercase tracking-[0.28em] text-[#E4CC96]">
+          <ShinyText text="Grace Suites · Direct Reservations" />
+        </p>
         <h1
           className={cn(
             serif,

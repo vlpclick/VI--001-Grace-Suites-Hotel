@@ -1,17 +1,25 @@
 import Link from 'next/link';
 import { Crown } from 'lucide-react';
+import { Magnet } from '@/components/effects/Magnet';
+import { ShinyText } from '@/components/effects/ShinyText';
 import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants';
 
 export function Footer() {
   return (
-    <footer className="bg-[#050505] px-6 pb-5 pt-14 text-[#F4F0E8] sm:px-12 lg:px-[8vw] lg:pt-[72px]">
+    <footer className="relative overflow-hidden bg-[#050505] px-6 pb-5 pt-14 text-[#F4F0E8] sm:px-12 lg:px-[8vw] lg:pt-[72px]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C6A15B]/55 to-transparent"
+      />
       <div className="mx-auto grid max-w-[1300px] grid-cols-2 gap-x-6 gap-y-10 border-b border-[#F4F0E8]/10 pb-10 sm:grid-cols-3 sm:gap-12 sm:pb-14">
         <div className="col-span-2 sm:col-span-1">
           <Link href="/" className="flex items-center gap-3 font-heading text-xl uppercase tracking-[0.11em] text-[#F4F0E8] no-underline">
             <Crown aria-hidden="true" className="h-6 w-6 text-[#C6A15B]" />
             <span>{SITE_CONFIG.name}</span>
           </Link>
-          <span className="ml-9 mt-3 block text-[10px] uppercase tracking-[0.3em] text-[#E4CC96]">BY MVR</span>
+          <span className="ml-9 mt-3 block text-[10px] uppercase tracking-[0.3em] text-[#E4CC96]">
+            <ShinyText text="By MVR GRAND HOTEL" />
+          </span>
           <p className="ml-9 mt-2 font-heading text-base text-[#AAA398]">{SITE_CONFIG.tagline}</p>
         </div>
         <nav className="flex flex-col items-start gap-3" aria-label="Footer navigation">
@@ -25,9 +33,13 @@ export function Footer() {
         <div className="flex flex-col items-start gap-3">
           <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-[#E4CC96]">Find your way</p>
           <p className="m-0 text-[11px] text-[#F4F0E8]/65">{SITE_CONFIG.location}</p>
-          <Link href="/booking" className="mt-2 text-[11px] text-[#E4CC96] no-underline hover:text-[#F4F0E8]">
-            Begin your stay <span className="ml-2">↗</span>
-          </Link>
+          <div className="mt-2">
+            <Magnet padding={28} strength={4}>
+              <Link href="/booking" className="inline-flex items-center border-b border-[#C6A15B]/50 pb-1 text-[11px] uppercase tracking-[0.16em] text-[#E4CC96] no-underline transition-colors hover:text-[#F4F0E8]">
+                Begin your stay <span className="ml-2">↗</span>
+              </Link>
+            </Magnet>
+          </div>
         </div>
       </div>
       <div className="mx-auto flex max-w-[1300px] flex-col gap-2 pt-5 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-[#F4F0E8]/40 sm:flex-row sm:justify-between">

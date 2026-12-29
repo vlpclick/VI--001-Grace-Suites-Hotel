@@ -1,74 +1,142 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { useState } from 'react';
+import dynamic from 'next/dynamic';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { BlurText } from '@/components/effects/BlurText';
+import { ShinyText } from '@/components/effects/ShinyText';
 import { GALLERY, serif } from './about-data';
+import { useReducedMotionFlag } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 
-const CARD = 70; // card width in vw
-const GAP = 3; // gap in vw
-const PAD = 6; // side padding in vw
+const AboutHouseStage = dynamic(
+  () => import('./AboutHouseStage').then((mod) => mod.AboutHouseStage),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid h-[430px] w-full place-items-center text-xs uppercase tracking-[0.22em] text-[#E4CC96] sm:h-[520px]">
+        Preparing 3D gallery…
+      </div>
+    ),
+  },
+);
 
-/** Scrolling down moves the photos sideways, like leafing through an album. */
+/** Interactive Three.js 3D spatial carousel for Around the house. */
 export function AboutGallery() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = useReducedMotionFlag();
+  const current = GALLERY[activeIndex] ?? GALLERY[0];
 
-  const n = GALLERY.length;
-  const total = PAD * 2 + n * CARD + (n - 1) * GAP;
-  const x = useTransform(scrollYProgress, [0, 1], ['0vw', `-${total - 100}vw`]);
+  const prev = () => setActiveIndex((i) => (i - 1 + GALLERY.length) % GALLERY.length);
+  const next = () => setActiveIndex((i) => (i + 1) % GALLERY.length);
 
-  const heading = (
-    <h2 className={cn(serif, 'px-[6vw] text-4xl font-normal tracking-tight md:text-5xl')}>
-      Around the house
-    </h2>
-  );
-
-  // Reduced motion: a normal swipeable row, no pinned scrolling
-  if (reduce) {
+  if (reducedMotion) {
     return (
       <section className="bg-card py-[clamp(72px,9vw,120px)]">
-        {heading}
-        <ul className="mt-10 flex snap-x gap-4 overflow-x-auto px-[6vw] pb-4">
-          {GALLERY.map((g) => (
-            <li key={g.label} className="w-[80vw] flex-none snap-start md:w-[46vw]">
-              <div
-                className="h-[56svh] bg-cover"
-                style={{ backgroundImage: `url("${g.image}")`, backgroundPosition: g.position }}
-                role="img"
-                aria-label={g.label}
-              />
-              <p className={cn(serif, 'mt-4 text-2xl')}>{g.label}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="mx-auto max-w-6xl px-[6vw]">
+          <p className="text-[10px] uppercase tracking-[0.26em] text-[#C6A15B]">Grace Suites · Spaces</p>
+          <h2 className={cn(serif, 'mt-2 text-4xl font-normal tracking-tight md:text-5xl')}>
+            Around the house
+          </h2>
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {GALLERY.map((g, idx) => (
+              <li key={g.label} className="border border-primary/25 bg-[#120e0b] p-3">
+                <div
+                  className="aspect-[4/5] bg-cover"
+                  style={{ backgroundImage: `url("${g.image}")`, backgroundPosition: g.position }}
+                  role="img"
+                  aria-label={g.label}
+                />
+                <p className="mt-3 font-mono text-[10px] text-[#C6A15B]">0{idx + 1}</p>
+                <p className={cn(serif, 'mt-1 text-2xl text-[#FFFDF8]')}>{g.label}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{g.caption}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     );
   }
 
   return (
-    <section ref={ref} className="relative h-[320vh] bg-card">
-      <div className="sticky top-0 flex h-svh flex-col justify-center gap-10 overflow-hidden">
-        {heading}
+    <section
+      aria-labelledby="around-house-title"
+      className="relative overflow-hidden border-y border-white/10 bg-[#0b0907] py-[clamp(64px,8vw,108px)] text-[#F4F0E8]"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_42%,rgb(198_161_91/12%),transparent_60%)]"
+      />
 
-        <motion.ul style={{ x, paddingInline: `${PAD}vw`, gap: `${GAP}vw` }} className="flex w-max">
-          {GALLERY.map((g) => (
-            <li key={g.label} style={{ width: `${CARD}vw` }} className="flex-none">
-              <div
-                role="img"
-                aria-label={g.label}
-                className="h-[52svh] bg-cover"
-                style={{ backgroundImage: `url("${g.image}")`, backgroundPosition: g.position }}
-              />
-              <p className={cn(serif, 'mt-4 text-2xl')}>{g.label}</p>
-            </li>
-          ))}
-        </motion.ul>
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-6 px-[6vw]">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.28em] text-[#C6A15B]">
+            <ShinyText text="Spaces & Atmosphere" />
+          </p>
+          <h2
+            id="around-house-title"
+            className={cn(serif, 'mt-3 text-4xl font-normal tracking-tight text-[#FFFDF8] md:text-5xl')}
+          >
+            <BlurText text="Around the house" />
+          </h2>
+        </div>
 
-        {/* Progress through the album */}
-        <div aria-hidden className="absolute right-[6vw] bottom-8 left-[6vw] h-px bg-border">
-          <motion.div style={{ scaleX: scrollYProgress }} className="h-full origin-left bg-primary" />
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={prev}
+            aria-label="Previous space"
+            className="grid size-10 place-items-center border border-primary/40 bg-[#120e0b]/80 text-[#E4CC96] transition hover:border-primary hover:bg-[#C6A15B] hover:text-[#080808]"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Next space"
+            className="grid size-10 place-items-center border border-primary/40 bg-[#120e0b]/80 text-[#E4CC96] transition hover:border-primary hover:bg-[#C6A15B] hover:text-[#080808]"
+          >
+            <ArrowRight className="size-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      <div className="relative z-10 mt-6">
+        <AboutHouseStage items={GALLERY} activeIndex={activeIndex} onSelect={setActiveIndex} />
+      </div>
+
+      <div className="relative z-10 mx-auto mt-6 max-w-6xl px-[6vw]">
+        <div className="grid gap-6 border-t border-white/10 pt-6 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C6A15B]">
+              0{activeIndex + 1} / 0{GALLERY.length}
+            </p>
+            <h3 className={cn(serif, 'mt-1 text-3xl text-[#FFFDF8]')}>{current.label}</h3>
+            <p className="mt-2 max-w-[54ch] text-sm leading-6 text-[#AAA398]">{current.caption}</p>
+          </div>
+
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Spaces around the house">
+            {GALLERY.map((item, idx) => {
+              const selected = idx === activeIndex;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActiveIndex(idx)}
+                  className={cn(
+                    'border px-3.5 py-2 text-[11px] uppercase tracking-[0.14em] transition',
+                    selected
+                      ? 'border-[#C6A15B] bg-[#C6A15B] text-[#080808]'
+                      : 'border-white/12 bg-white/[0.03] text-[#D8D2C6] hover:border-primary/50 hover:text-[#E4CC96]',
+                  )}
+                >
+                  0{idx + 1} · {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

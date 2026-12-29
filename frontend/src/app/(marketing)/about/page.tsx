@@ -8,7 +8,7 @@ import { AboutCta } from '@/components/about/AboutCta';
 
 export const metadata: Metadata = {
   title: 'About | Grace Suites',
-  description: 'The story behind Grace Suites by MVR, a small hotel in Kanpur, Uttar Pradesh.',
+  description: 'The story behind Grace Suites By MVR GRAND HOTEL, a small hotel in Kanpur, Uttar Pradesh.',
 };
 
 export default function AboutPage() {

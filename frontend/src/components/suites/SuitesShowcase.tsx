@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { EXTRA_PERSON_CHARGE, serif, type Suite } from './suites-data';
 import { cn } from '@/lib/utils';
@@ -62,7 +63,10 @@ function SuiteItem({
       </h2>
 
       {/* Tariff grid */}
-      <div className="mt-5 grid max-w-md grid-cols-2 gap-3 border border-primary/35 bg-[#120e0b] p-4">
+      <SpotlightCard
+        spotlightColor="rgba(198, 161, 91, 0.16)"
+        className="mt-5 grid max-w-md grid-cols-2 gap-3 border border-primary/35 bg-[#120e0b] p-4"
+      >
         <div>
           <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
             Single occupancy
@@ -84,7 +88,7 @@ function SuiteItem({
         <p className="col-span-2 border-t border-border/70 pt-2.5 text-xs text-muted-foreground">
           Extra person charge: {inr(EXTRA_PERSON_CHARGE)} / night · Taxes extra
         </p>
-      </div>
+      </SpotlightCard>
 
       <p className="mt-5 max-w-[46ch] text-[15px] leading-7 text-muted-foreground">
         {suite.description}
@@ -180,7 +184,12 @@ export function SuitesShowcase({ suites }: { suites: Suite[] }) {
                 />
               );
             })}
-            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(8_8_8/78%),transparent_45%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(0deg,rgb(8_8_8/80%),transparent_48%)]" />
+            <span className="absolute top-6 right-6 border border-[#E4CC96]/35 bg-[#080808]/60 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E4CC96] backdrop-blur-sm">
+              0{active + 1} / 0{suites.length}
+            </span>
+            <span aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-4 w-4 border-l border-t border-[#E4CC96]/55" />
+            <span aria-hidden="true" className="pointer-events-none absolute right-4 bottom-4 h-4 w-4 border-r border-b border-[#E4CC96]/55" />
             <AnimatePresence mode="wait">
               <motion.div
                 key={current.slug}

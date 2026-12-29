@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CONTACT } from '@/components/contact/contact-data';
+import { CountUp } from '@/components/effects/CountUp';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
+import { TiltedCard } from '@/components/effects/TiltedCard';
+import { PanoramaSection } from './PanoramaSection';
 import { SuiteGallery } from './SuiteGallery';
 import { MobileBookBar } from './MobileBookBar';
 import { inr, type OtherRoom, type RoomDetail } from './suite-types';
@@ -65,10 +69,21 @@ export function SuiteDetail({
                 <Link href="/reservation" className={quiet}>Manage your reservation</Link>.
               </p>
             </div>
+
+            {room.panorama && (
+              <PanoramaSection
+                src={room.panorama}
+                roomName={room.name}
+                fallbackSrc={room.images[0]?.src}
+              />
+            )}
           </div>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <div className="border border-primary/45 bg-[#120e0b] p-7 sm:p-8">
+            <SpotlightCard
+              spotlightColor="rgba(198, 161, 91, 0.16)"
+              className="border border-primary/45 bg-[#120e0b] p-7 sm:p-8"
+            >
               <h2 className={cn(serif, 'text-2xl font-normal')}>Rates</h2>
 
               <dl className="mt-6 grid grid-cols-2 gap-6 border-b border-white/10 pb-6">
@@ -76,7 +91,7 @@ export function SuiteDetail({
                   <div key={k}>
                     <dt className="text-xs text-muted-foreground">{k}</dt>
                     <dd className={cn(serif, 'mt-1.5 text-3xl text-[var(--grace-gold-light)]')}>
-                      {inr(v)}
+                      <CountUp to={v} prefix="₹" />
                       <span className="ml-1 font-sans text-xs text-muted-foreground">/ night</span>
                     </dd>
                   </div>
@@ -102,7 +117,7 @@ export function SuiteDetail({
                 Prefer to talk?{' '}
                 <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className={quiet}>{CONTACT.phone}</a>
               </p>
-            </div>
+            </SpotlightCard>
           </aside>
         </div>
       </section>
@@ -118,15 +133,17 @@ export function SuiteDetail({
                     href={`/rooms/${o.slug}`}
                     className="group block focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[var(--grace-gold-light)]"
                   >
-                    <div className="aspect-[4/3] overflow-hidden border border-white/10">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={o.image}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      />
-                    </div>
+                    <TiltedCard maxTilt={5} scaleOnHover={1.01}>
+                      <div className="aspect-[4/3] overflow-hidden border border-white/10">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={o.image}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      </div>
+                    </TiltedCard>
                     <h3 className={cn(serif, 'mt-5 text-2xl transition-colors group-hover:text-[var(--grace-gold-light)]')}>
                       {o.name}
                     </h3>

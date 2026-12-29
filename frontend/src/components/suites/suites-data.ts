@@ -30,9 +30,9 @@ const SUITE_META: Record<
 
 export const SUITE_GALLERY_CHOICES = [
   { label: 'Executive King Bedroom', src: '/images/gallery/684714058.jpg' },
-  { label: 'Executive Desk & TV', src: '/images/gallery/684714064.jpg' },
+  { label: 'Executive Desk & TV', src: '/images/gallery/room2.jpg' },
   { label: 'Suite Lounge & Twin Beds', src: '/images/gallery/684716070.jpg' },
-  { label: 'Twin Accent Bedroom', src: '/images/gallery/684716063.jpg' },
+  { label: 'Twin Accent Bedroom', src: '/images/gallery/room4.jpg' },
   { label: 'Private Balcony Suite', src: '/images/gallery/684714922.jpg' },
   { label: 'Suite Living Lounge', src: '/images/gallery/IMG_2739.jpg' },
   { label: 'Suite Kitchenette & Bedroom', src: '/images/gallery/684714948.jpg' },

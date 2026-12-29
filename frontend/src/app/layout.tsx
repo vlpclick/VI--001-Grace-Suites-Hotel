@@ -9,7 +9,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: SITE_CONFIG.name,
-  description: `${SITE_CONFIG.tagline} Discover GRACE SUITES by MVR in ${SITE_CONFIG.location}.`,
+  description: `${SITE_CONFIG.tagline} Discover GRACE SUITES By MVR GRAND HOTEL in ${SITE_CONFIG.location}.`,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -6,6 +6,7 @@ import { MotionConfig, motion } from 'framer-motion';
 import { ArrowRight, Crown, Eye, EyeOff } from 'lucide-react';
 import { signIn } from '@/app/admin/login/actions';
 import { ROOM_IMAGE } from '@/components/booking/booking-data';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { cn } from '@/lib/utils';
 
 const serif = 'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
@@ -155,7 +156,10 @@ export function LoginForm({ initialError }: { initialError?: string }) {
               transition={{ duration: 0.8, ease }}
               className="w-full max-w-[440px]"
             >
-              <div className="rounded-[28px] border border-[#c6a15b]/35 bg-[#12100d]/80 p-8 shadow-[0_30px_90px_rgb(0_0_0/45%)] backdrop-blur-xl sm:p-10">
+              <SpotlightCard
+                spotlightColor="rgba(198, 161, 91, 0.16)"
+                className="rounded-[28px] border border-[#c6a15b]/35 bg-[#12100d]/80 p-8 shadow-[0_30px_90px_rgb(0_0_0/45%)] backdrop-blur-xl sm:p-10"
+              >
                 <h1 className={cn(serif, 'text-[38px] leading-tight font-normal tracking-tight text-[#fffdf8]')}>Welcome back</h1>
                 <p className="mt-2 text-[15px] text-[#aaa398]">Sign in to the Grace Suites console.</p>
 
@@ -196,7 +200,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
                   </button>
                 </form>
-              </div>
+              </SpotlightCard>
 
               <p className="mt-6 text-center text-sm text-[#8a8378]">
                 Staff only. Need access? Ask the owner.{' '}

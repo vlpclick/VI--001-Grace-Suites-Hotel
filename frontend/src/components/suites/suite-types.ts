@@ -13,6 +13,7 @@ export type RoomDetail = {
   checkOut: string;
   amenities: string[];
   images: { src: string; alt: string }[];
+  panorama?: string;
 };
 
 export type OtherRoom = {

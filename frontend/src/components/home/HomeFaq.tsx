@@ -1,4 +1,8 @@
 import Link from 'next/link';
+import { BlurText } from '@/components/effects/BlurText';
+import { Magnet } from '@/components/effects/Magnet';
+import { ShinyText } from '@/components/effects/ShinyText';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { CONTACT } from '@/components/contact/contact-data';
 import { FaqAccordion } from './FaqAccordion';
@@ -33,18 +37,20 @@ export function HomeFaq() {
 
       <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-[0.8fr_1.4fr] md:gap-20">
         <div className="md:sticky md:top-28 md:self-start">
-          <p className="section-eyebrow">Good to know</p>
+          <p className="section-eyebrow">
+            <ShinyText text="Good to know" />
+          </p>
           <h2
             id="faq-title"
             className={cn(serif, 'mt-4 text-[clamp(38px,5vw,60px)] leading-[1.04] font-normal tracking-tight')}
           >
-            Questions, answered
+            <BlurText text="Questions, answered" />
           </h2>
           <p className="mt-5 max-w-[34ch] text-[15px] leading-7 text-muted-foreground">
             The things guests ask us most before they arrive.
           </p>
 
-          <div className="mt-10 border border-primary/35 p-6">
+          <SpotlightCard className="mt-10 border border-primary/35 p-6">
             <p className={cn(serif, 'text-2xl')}>Cannot find your answer?</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Write or call and a real person will reply.
@@ -57,14 +63,18 @@ export function HomeFaq() {
                 {CONTACT.email}
               </a>
             </div>
-            <Button
-              nativeButton={false}
-              render={<Link href="/contact" />}
-              className="mt-6 h-12 rounded-none border border-primary bg-primary px-8 text-[10px] tracking-[0.16em] text-primary-foreground uppercase hover:bg-[var(--grace-gold-light)]"
-            >
-              Contact us
-            </Button>
-          </div>
+            <div className="mt-6">
+              <Magnet padding={28} strength={4}>
+                <Button
+                  nativeButton={false}
+                  render={<Link href="/contact" />}
+                  className="h-12 rounded-none border border-primary bg-primary px-8 text-[10px] tracking-[0.16em] text-primary-foreground uppercase hover:bg-[var(--grace-gold-light)]"
+                >
+                  Contact us
+                </Button>
+              </Magnet>
+            </div>
+          </SpotlightCard>
         </div>
 
         <FaqAccordion items={HOME_FAQ} />

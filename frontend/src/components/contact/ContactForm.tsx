@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -49,7 +50,10 @@ export function ContactForm({
   }
 
   return (
-    <div className="border border-primary/45 bg-[#120e0b] p-8 md:p-12">
+    <SpotlightCard
+      spotlightColor="rgba(198, 161, 91, 0.16)"
+      className="border border-primary/45 bg-[#120e0b] p-8 md:p-12"
+    >
       {status === 'sent' ? (
         <div role="status" className="grid gap-5 py-8">
           <h2 className={cn(serif, 'text-4xl font-normal text-[var(--grace-gold-light)]')}>Message sent</h2>
@@ -129,6 +133,6 @@ export function ContactForm({
           </form>
         </>
       )}
-    </div>
+    </SpotlightCard>
   );
 }

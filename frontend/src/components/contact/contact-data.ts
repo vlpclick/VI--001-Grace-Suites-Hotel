@@ -8,7 +8,7 @@ export const CONTACT = {
   email: 'info@hotelmvrgrand.com',
   address: '127/4 MiG, W Block, Juhi Kalan, Saket Nagar, Kanpur, Uttar Pradesh 208014',
   addressLines: [
-    'Hotel Grace Suites (By MVR Grand)',
+    'Hotel Grace Suites (By MVR GRAND HOTEL Grand)',
     '127/4 MiG, W Block, Juhi Kalan',
     'Saket Nagar, Kanpur, Uttar Pradesh 208014',
   ],

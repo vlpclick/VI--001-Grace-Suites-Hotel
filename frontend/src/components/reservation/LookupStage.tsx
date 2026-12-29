@@ -1,9 +1,12 @@
 'use client';
 
 import { useRef, useState, type FormEvent } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, useAnimationControls, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import { ShinyText } from '@/components/effects/ShinyText';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +19,11 @@ import { cn } from '@/lib/utils';
 const serif = 'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
 const ease = [0.22, 1, 0.36, 1] as const;
 const lines = ['Welcome', 'back.'];
+
+const KeyCard3D = dynamic(() => import('./KeyCard3D').then((mod) => mod.KeyCard3D), {
+  ssr: false,
+  loading: () => <div className="h-48 w-full max-w-[320px]" />,
+});
 
 export function LookupStage({
   initialReference,
@@ -75,6 +83,9 @@ export function LookupStage({
 
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
         <div>
+          <p className="mb-3 text-[10px] uppercase tracking-[0.28em] text-[#E4CC96]">
+            <ShinyText text="Grace Suites · Guest Portal" />
+          </p>
           <h1
             className={cn(
               serif,
@@ -105,17 +116,24 @@ export function LookupStage({
               </li>
             ))}
           </ul>
+          <div className="mt-6">
+            <KeyCard3D />
+          </div>
         </div>
 
         <motion.div animate={shake}>
-          <motion.form
-            onSubmit={submit}
-            noValidate
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.35, ease }}
-            className="border border-[rgb(240_212_138/67%)] bg-[linear-gradient(145deg,rgb(31_28_25/72%),rgb(23_20_17/58%))] p-7 shadow-[0_24px_90px_rgb(0_0_0/35%)] backdrop-blur-md sm:p-10"
+          <SpotlightCard
+            spotlightColor="rgba(198, 161, 91, 0.16)"
+            className="border border-[rgb(240_212_138/67%)] bg-[linear-gradient(145deg,rgb(31_28_25/72%),rgb(23_20_17/58%))] shadow-[0_24px_90px_rgb(0_0_0/35%)] backdrop-blur-md"
           >
+            <motion.form
+              onSubmit={submit}
+              noValidate
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.35, ease }}
+              className="p-7 sm:p-10"
+            >
             <h2 className={cn(serif, 'text-3xl font-normal tracking-tight')}>Find your reservation</h2>
 
             <div className="mt-8">
@@ -164,13 +182,14 @@ export function LookupStage({
               <ArrowRight className="ml-2 size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
             </Button>
 
-            <p className="mt-6 text-center text-xs text-muted-foreground">
-              Cannot find your reference?{' '}
-              <Link href="/contact" className="text-primary underline underline-offset-4">
-                Contact us
-              </Link>
-            </p>
-          </motion.form>
+              <p className="mt-6 text-center text-xs text-muted-foreground">
+                Cannot find your reference?{' '}
+                <Link href="/contact" className="text-primary underline underline-offset-4">
+                  Contact us
+                </Link>
+              </p>
+            </motion.form>
+          </SpotlightCard>
         </motion.div>
       </div>
     </section>

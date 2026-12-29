@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -150,7 +151,7 @@ export function BookingForm({
       </aside>
 
       {/* ---------- Right: the form ---------- */}
-      <div className="p-8 md:p-12">
+      <SpotlightCard spotlightColor="rgba(198, 161, 91, 0.16)" className="h-full p-8 md:p-12">
         {status === 'sent' && submitted ? (
           <div role="status" className="grid h-full content-center gap-5 py-10">
             <h2 className={cn(serif, 'text-4xl font-normal text-[var(--grace-gold-light)]')}>
@@ -381,7 +382,7 @@ export function BookingForm({
             </form>
           </>
         )}
-      </div>
+      </SpotlightCard>
     </section>
   );
 }

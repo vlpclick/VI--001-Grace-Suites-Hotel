@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CalendarDays } from 'lucide-react';
+import { ArrowUpRight, CalendarDays } from 'lucide-react';
 import { PageHeader } from '@/components/admin/PageHeader';
 import { Kpi } from '@/components/admin/Kpi';
 import { FunnelCard } from '@/components/admin/FunnelCard';
@@ -94,6 +94,56 @@ export default async function OverviewPage() {
       </div>
 
       <RetentionCard />
+
+      <section className={cn(card, 'p-7')}>
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <div>
+            <h2 className={cn(serif, 'text-2xl tracking-tight')}>Live storefront showcase</h2>
+            <p className={cn('mt-1 text-sm', muted)}>Quick preview of your public guest experience.</p>
+          </div>
+          <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-[#e4cc96] underline decoration-[#c6a15b]/40 underline-offset-[6px]">
+            Open live site <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <div className="mt-5 grid gap-5 md:grid-cols-2">
+          {[
+            {
+              title: 'Home Hero & Suites Story',
+              subtitle: 'Slow crossfade backdrop · Gold dust · Interactive Kanpur beacon',
+              image: '/images/showcase/home-preview.jpg',
+              href: '/',
+            },
+            {
+              title: 'About & Brand Story',
+              subtitle: '3D staircase showcase · Scroll-lit manifesto · Owner note',
+              image: '/images/showcase/about-preview.jpg',
+              href: '/about',
+            },
+          ].map((preview) => (
+            <Link
+              key={preview.href}
+              href={preview.href}
+              className="group overflow-hidden rounded-xl border border-white/10 bg-[#0c0a08] transition-colors hover:border-[#c6a15b]/45"
+            >
+              <div className="overflow-hidden border-b border-white/10">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={preview.image}
+                  alt={preview.title}
+                  className="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
+                <div className="min-w-0">
+                  <p className="truncate text-[15px] font-medium text-[#fffdf8]">{preview.title}</p>
+                  <p className={cn('truncate text-xs', muted)}>{preview.subtitle}</p>
+                </div>
+                <ArrowUpRight className="size-4 shrink-0 text-[#e4cc96] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
       </>
     </ConsoleShell>
   );

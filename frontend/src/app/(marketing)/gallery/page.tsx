@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { GalleryHero } from '@/components/gallery/GalleryHero';
+import { GalleryStrip } from '@/components/gallery/GalleryStrip';
 import { GalleryBrowser } from '@/components/gallery/GalleryBrowser';
 import { GalleryCta } from '@/components/gallery/GalleryCta';
 
@@ -12,6 +13,7 @@ export default function GalleryPage() {
   return (
     <main>
       <GalleryHero />
+      <GalleryStrip />
       <GalleryBrowser />
       <GalleryCta />
     </main>

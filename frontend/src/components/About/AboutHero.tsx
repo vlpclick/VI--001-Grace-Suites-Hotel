@@ -3,11 +3,13 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { Magnet } from '@/components/effects/Magnet';
+import { ShinyText } from '@/components/effects/ShinyText';
 import { Button } from '@/components/ui/button';
 import { HERO_IMAGE, serif } from './about-data';
 import { cn } from '@/lib/utils';
 
-const lines = ['A quiet place', 'in a busy city.']; // TODO: your own headline
+const lines = ['A quiet place in a busy city.']; // TODO: your own headline
 
 /** The page's one load moment: headline lines rise out of a mask, then the photo opens. */
 export function AboutHero() {
@@ -30,6 +32,9 @@ export function AboutHero() {
 
       <div className="relative z-10 mx-auto grid min-h-[calc(100svh-88px)] max-w-6xl items-center gap-12 px-[6vw] py-16 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
         <div>
+          <p className="mb-4 text-[10px] uppercase tracking-[0.28em] text-[#E4CC96]">
+            <ShinyText text="Kanpur · By MVR GRAND HOTEL" />
+          </p>
           <h1
             className={cn(
               serif,
@@ -51,18 +56,20 @@ export function AboutHero() {
           </h1>
 
           <p className="mt-6 max-w-[42ch] text-[15px] leading-7 text-muted-foreground">
-            Grace Suites by MVR is a small hotel in Kanpur, Uttar Pradesh, made for guests who value
+            Grace Suites By MVR GRAND HOTEL is a small hotel in Kanpur, Uttar Pradesh, made for guests who value
             comfort over spectacle. {/* TODO */}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Button
-              nativeButton={false}
-              render={<Link href="/booking" />}
-              className="h-12 rounded-none border border-primary bg-primary px-8 text-[11px] tracking-[0.16em] text-primary-foreground uppercase hover:bg-[var(--grace-gold-light)]"
-            >
-              Reserve your stay
-            </Button>
+            <Magnet padding={36} strength={5}>
+              <Button
+                nativeButton={false}
+                render={<Link href="/booking" />}
+                className="h-12 rounded-none border border-primary bg-primary px-8 text-[11px] tracking-[0.16em] text-primary-foreground uppercase hover:bg-[var(--grace-gold-light)]"
+              >
+                Reserve your stay
+              </Button>
+            </Magnet>
             <Link
               href="/suites"
               className="text-sm text-primary underline decoration-primary/40 underline-offset-[6px] transition-colors hover:text-[var(--grace-gold-light)]"

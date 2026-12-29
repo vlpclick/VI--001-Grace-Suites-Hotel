@@ -1,71 +1,134 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownRight, ArrowUpRight, MapPin } from 'lucide-react';
+import { ArrowUpRight, Compass, MapPin } from 'lucide-react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BlurText } from '@/components/effects/BlurText';
+import { DecryptedText } from '@/components/effects/DecryptedText';
+import { Magnet } from '@/components/effects/Magnet';
+import { ScrollVelocity } from '@/components/effects/ScrollVelocity';
+import { ShinyText } from '@/components/effects/ShinyText';
+import { SpotlightCard } from '@/components/effects/SpotlightCard';
+import { TiltedCard } from '@/components/effects/TiltedCard';
 import { SITE_CONFIG } from '@/lib/constants';
+import { GSAP_EASE, prefersReducedMotion } from '@/lib/motion';
 
 const suiteStories = [
   {
     number: '01',
     name: 'Executive Premium',
-    description: 'A considered retreat with crisp accents, plush bedding, and a calm morning rhythm.',
+    rate: '₹3,999 / night',
+    meta: '280 sq ft · Queen / King bed',
+    description: 'A considered retreat with crisp accents, plush bedding, dedicated work desk, and a calm morning rhythm.',
     image: '/images/gallery/684714058.jpg',
     href: '/rooms/executive-premium',
   },
   {
     number: '02',
+    name: 'Executive Premium Suite',
+    rate: '₹5,999 / night',
+    meta: '380 sq ft · King or Twin beds',
+    description: 'Generous suite living with a soft lounge corner, kitchenette nook, and sunlit city-facing windows.',
+    image: '/images/gallery/684716070.jpg',
+    href: '/rooms/executive-premium-suite',
+  },
+  {
+    number: '03',
     name: 'MVR Executive Premium Suite',
-    description: 'Our signature suite with a private balcony, lounge seating, and extra room to unwind.',
+    rate: '₹6,999 / night',
+    meta: '480 sq ft · Private balcony & lounge',
+    description: 'Our signature suite with a private furnished balcony, separate lounge seating, and extra room to unwind.',
     image: '/images/gallery/684714922.jpg',
     href: '/rooms/mvr-executive-premium-suite',
   },
-];
+] as const;
+
+const comfortMoments = [
+  {
+    index: '01',
+    title: 'A softer place to land',
+    note: 'Crisp cottons, quiet acoustic rooms, and gentle evening lighting after travel.',
+    image: '/images/gallery/room1.jpg',
+    alt: 'Crisp bedding and soft evening light in a Grace Suites room',
+  },
+  {
+    index: '02',
+    title: 'Space to settle into your own rhythm',
+    note: 'Corner lounge seating and thoughtful layouts that feel lived-in, never rushed.',
+    image: '/images/gallery/684716070.jpg',
+    alt: 'A softly lit sitting area in a Grace Suites room',
+  },
+  {
+    index: '03',
+    title: 'A warm, personal welcome',
+    note: 'A 24-hour lobby team ready by name from arrival through check-out.',
+    image: '/images/gallery/room9.jpg',
+    alt: 'The inviting guest lounge and reception desk at Grace Suites',
+  },
+] as const;
+
+const kanpurNodes = [
+  {
+    id: 'central',
+    label: 'Kanpur Central',
+    time: '15 min drive',
+    detail: 'Direct city-corridor access to main rail arrivals',
+    pos: 'top-6 left-6',
+  },
+  {
+    id: 'airport',
+    label: 'Kanpur Airport',
+    time: '25 min drive',
+    detail: 'Chauffeur airport pick-up available on request',
+    pos: 'top-6 right-6',
+  },
+  {
+    id: 'civil-lines',
+    label: 'Civil Lines',
+    time: '10 min drive',
+    detail: 'Business, dining, and riverfront promenades nearby',
+    pos: 'bottom-16 left-6',
+  },
+] as const;
 
 const galleryFrames = [
-  { label: 'A quiet moment', image: '/images/gallery/684714709.jpg' },
-  { label: 'A little room to unwind', image: '/images/gallery/684714922.jpg' },
-  { label: 'A warm welcome', image: '/images/gallery/695463373.jpg' },
-  { label: 'A place to pause', image: '/images/gallery/695463263.jpg' },
-];
-
-function pinHorizontalStory(
-  root: HTMLElement,
-  sectionSelector: string,
-  viewportSelector: string,
-  trackSelector: string,
-) {
-  const section = root.querySelector<HTMLElement>(sectionSelector);
-  const viewport = root.querySelector<HTMLElement>(viewportSelector);
-  const track = root.querySelector<HTMLElement>(trackSelector);
-  if (!section || !viewport || !track) return;
-
-  const distance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
-  if (distance() === 0) return;
-
-  gsap.to(track, {
-    x: () => -distance(),
-    ease: 'none',
-    scrollTrigger: {
-      trigger: section,
-      pin: section,
-      start: 'top top',
-      end: () => `+=${distance()}`,
-      scrub: 1,
-      invalidateOnRefresh: true,
-      anticipatePin: 1,
-    },
-  });
-}
+  {
+    label: 'A quiet sitting corner',
+    subtitle: 'Daylight & calm',
+    image: '/images/gallery/684714709.jpg',
+    span: 'md:col-span-6 lg:col-span-5 lg:row-span-2 min-h-[340px] lg:min-h-[480px]',
+  },
+  {
+    label: 'Balcony retreat',
+    subtitle: 'MVR Suite',
+    image: '/images/gallery/684714922.jpg',
+    span: 'md:col-span-6 lg:col-span-7 min-h-[240px]',
+  },
+  {
+    label: 'Warm reception lounge',
+    subtitle: '24-hour welcome',
+    image: '/images/gallery/room9.jpg',
+    span: 'md:col-span-6 lg:col-span-4 min-h-[220px]',
+  },
+  {
+    label: 'The botanical staircase',
+    subtitle: 'Atrium light',
+    image: '/images/gallery/room6.jpg',
+    span: 'md:col-span-6 lg:col-span-3 min-h-[220px]',
+  },
+] as const;
 
 export function HomeSections() {
   const storyRef = useRef<HTMLDivElement>(null);
+  const [activeSuite, setActiveSuite] = useState(0);
+  const [activeComfort, setActiveComfort] = useState(0);
+  const [activeNode, setActiveNode] = useState(0);
 
   useEffect(() => {
     const story = storyRef.current;
-    if (!story || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!story || prefersReducedMotion()) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
@@ -75,7 +138,7 @@ export function HomeSections() {
           autoAlpha: 0,
           y: 36,
           duration: 0.85,
-          ease: 'power3.out',
+          ease: GSAP_EASE,
           scrollTrigger: {
             trigger: element,
             start: 'top 84%',
@@ -84,10 +147,94 @@ export function HomeSections() {
         });
       });
 
+      gsap.from('.bento-gallery-tile', {
+        autoAlpha: 0,
+        y: 28,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: GSAP_EASE,
+        scrollTrigger: {
+          trigger: '.gallery-story',
+          start: 'top 76%',
+          once: true,
+        },
+      });
+
+      gsap.fromTo(
+        '.experience-backdrop',
+        { scale: 1.16, yPercent: -6 },
+        {
+          scale: 1,
+          yPercent: 6,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.experience-section',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      );
+
+      gsap.to('.location-orbit-outer', {
+        rotation: 90,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.location-section',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+
+      gsap.to('.location-orbit-inner', {
+        rotation: -120,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.location-section',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+
+      gsap.to('.booking-crest', {
+        rotation: 360,
+        duration: 36,
+        repeat: -1,
+        ease: 'none',
+      });
+
       const media = gsap.matchMedia();
       media.add('(min-width: 960px)', () => {
-        pinHorizontalStory(story, '.suite-story', '.suite-track-viewport', '.suite-track');
-        pinHorizontalStory(story, '.gallery-story', '.gallery-track-viewport', '.gallery-track');
+        gsap.fromTo(
+          '.booking-vignette-left',
+          { yPercent: 18 },
+          {
+            yPercent: -18,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.booking-close',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+        gsap.fromTo(
+          '.booking-vignette-right',
+          { yPercent: -18 },
+          {
+            yPercent: 18,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.booking-close',
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
       });
     }, story);
 
@@ -99,11 +246,13 @@ export function HomeSections() {
       <section id="philosophy" className="philosophy-section grid grid-cols-1 items-center gap-10 bg-[#151515] px-6 py-24 md:px-12 lg:grid-cols-2 lg:gap-20 lg:px-[9vw] lg:py-40" aria-labelledby="philosophy-title">
         <div
           className="philosophy-image order-2 min-h-[390px] bg-cover bg-center lg:order-1 lg:min-h-[520px]"
-          style={{ backgroundImage: 'url("/images/gallery/695463370.jpg")' }}
+          style={{ backgroundImage: 'url("/images/gallery/room8.jpg")' }}
           aria-hidden="true"
         />
         <div className="philosophy-copy order-1 max-w-xl lg:order-2" data-reveal>
-          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">A welcome, considered</p>
+          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">
+            <ShinyText text="A welcome, considered" />
+          </p>
           <h2 id="philosophy-title" className="mt-5 font-heading text-5xl font-normal leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
             Arrive as you are.
             <em className="block font-normal text-[#E4CC96]"> Leave feeling restored.</em>
@@ -117,55 +266,131 @@ export function HomeSections() {
             Discover our story <ArrowUpRight aria-hidden="true" />
           </Link>
           <span className="mt-12 flex items-center gap-4 font-heading text-lg tracking-[0.1em] text-[#E4CC96]">
-            GRACE SUITES <span className="font-sans text-[8px] tracking-[0.22em] text-[#F4F0E8]/45">BY MVR</span>
+            GRACE SUITES <span className="font-sans text-[8px] tracking-[0.22em] text-[#F4F0E8]/45">By MVR GRAND HOTEL</span>
           </span>
         </div>
       </section>
 
-      <section id="suites" className="suite-story flex min-h-screen flex-col justify-center overflow-hidden bg-[#080808] py-24 lg:min-h-[100svh]" aria-labelledby="suite-story-title">
-        <div className="suite-story-heading grid grid-cols-1 items-end gap-3 px-6 pb-8 sm:px-12 lg:grid-cols-[1fr_auto] lg:px-[8vw]" data-reveal>
-          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">Rest, your way</p>
-          <h2 id="suite-story-title" className="font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            The suites <em className="font-normal text-[#E4CC96]">collection</em>
-          </h2>
-          <p className="text-xs text-[#AAA398]">Find the space that feels right for your stay.</p>
-          <span className="suite-scroll-hint hidden items-center gap-2 pb-1 text-[8px] uppercase tracking-[0.16em] text-[#E4CC96] lg:inline-flex">
-            <ArrowDownRight aria-hidden="true" className="h-4 w-4" /> Scroll to explore
-          </span>
-        </div>
-        <div
-          className="suite-track-viewport w-full overflow-x-auto overscroll-x-contain"
-          role="region"
-          aria-label="Featured suites; scroll horizontally to explore"
-          tabIndex={0}
-        >
-          <div className="suite-track flex w-max gap-3 px-6 will-change-transform sm:gap-5 sm:px-12 lg:gap-5 lg:px-[8vw]">
-            {suiteStories.map((suite) => (
-              <article
-                key={suite.number}
-                className="suite-story-card relative flex h-[490px] w-[86vw] shrink-0 items-end overflow-hidden bg-cover bg-center p-7 sm:h-[58vh] sm:w-[78vw] sm:p-12 lg:h-[58vh] lg:max-h-[650px] lg:min-h-[410px] lg:w-[76vw] lg:p-16"
-                style={{ backgroundImage: `url("${suite.image}")` }}
+      <section id="suites" className="suite-story bg-[#080808] px-6 py-24 sm:px-12 lg:px-[8vw] lg:py-32" aria-labelledby="suite-story-title">
+        <div className="mx-auto max-w-[1320px]">
+          <div className="flex flex-wrap items-end justify-between gap-6 pb-10" data-reveal>
+            <div>
+              <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">
+                <ShinyText text="Rest, your way" />
+              </p>
+              <h2 id="suite-story-title" className="mt-4 font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
+                <BlurText text="The suites" />{' '}
+                <em className="font-normal text-[#E4CC96]">collection</em>
+              </h2>
+            </div>
+            <div className="flex items-center gap-6">
+              <p className="hidden max-w-xs text-xs leading-6 text-[#AAA398] sm:block">
+                Three distinct tiers crafted around unhurried rest in Kanpur.
+              </p>
+              <Link
+                href="/suites"
+                className="inline-flex items-center gap-2 border border-[#C6A15B]/50 px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-[#E4CC96] no-underline transition-colors hover:border-[#E4CC96] hover:bg-[#C6A15B] hover:text-[#080808]"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-[#080808]/80 via-[#080808]/30 to-[#080808]/10" aria-hidden="true" />
-                <span className="absolute right-6 top-6 font-heading text-xl text-[#E4CC96]">
-                  {suite.number} <span className="font-sans text-[8px] tracking-[0.15em] text-[#F4F0E8]/55">/ 02</span>
-                </span>
-                <div className="suite-card-copy relative z-10 w-full max-w-md">
-                  <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">GRACE SUITES · KANPUR</p>
-                  <h3 className="mt-3 font-heading text-4xl font-normal leading-none sm:text-6xl">{suite.name}</h3>
-                  <p className="mt-4 max-w-sm text-xs leading-6 text-[#F4F0E8]/75">{suite.description}</p>
-                  <Link href={suite.href} className="mt-6 inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]">
-                    Explore this suite <ArrowUpRight aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-            <div className="suite-track-end flex w-[76vw] shrink-0 flex-col items-start justify-center bg-[#151515] p-8 sm:w-[50vw] sm:p-12 lg:w-[46vw]">
-              <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">Find your place</p>
-              <h3 className="mt-4 font-heading text-4xl font-normal leading-none sm:text-6xl">Your stay, <em className="font-normal text-[#E4CC96]">your pace.</em></h3>
-              <Link href="/suites" className="mt-6 inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]">
-                View all suites <ArrowUpRight aria-hidden="true" />
+                View all suites <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
+            </div>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-stretch">
+            <div className="lg:col-span-7">
+              <TiltedCard maxTilt={3.5} scaleOnHover={1.01} className="h-full">
+                <div className="relative h-full min-h-[380px] overflow-hidden border border-[#C6A15B]/35 bg-[#120e0b] sm:min-h-[480px]">
+                  {suiteStories.map((suite, idx) => (
+                    <div
+                      key={suite.number}
+                      className="absolute inset-0 bg-cover bg-center transition-all duration-700 ease-out"
+                      style={{
+                        backgroundImage: `url("${suite.image}")`,
+                        opacity: activeSuite === idx ? 1 : 0,
+                        transform: activeSuite === idx ? 'scale(1)' : 'scale(1.06)',
+                      }}
+                      aria-hidden={activeSuite !== idx}
+                    />
+                  ))}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/92 via-[#080808]/25 to-transparent" aria-hidden="true" />
+                  <span aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-4 w-4 border-l border-t border-[#E4CC96]/60" />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 border border-[#E4CC96]/35 bg-[#080808]/65 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E4CC96] backdrop-blur-sm">
+                    {suiteStories[activeSuite].number} / 03
+                  </span>
+
+                  <div className="relative z-10 flex h-full flex-col justify-end p-6 sm:p-10">
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-[#E4CC96]">
+                      {suiteStories[activeSuite].meta} · From {suiteStories[activeSuite].rate}
+                    </p>
+                    <h3 className="mt-2 font-heading text-3xl font-normal text-[#FFFDF8] sm:text-5xl">
+                      {suiteStories[activeSuite].name}
+                    </h3>
+                    <p className="mt-3 max-w-md text-xs leading-6 text-[#F4F0E8]/75 sm:text-sm">
+                      {suiteStories[activeSuite].description}
+                    </p>
+                    <div className="mt-6 flex flex-wrap items-center gap-6">
+                      <Link
+                        href={suiteStories[activeSuite].href}
+                        className="inline-flex items-center gap-2 border-b border-[#C6A15B]/75 pb-1.5 text-[10px] uppercase tracking-[0.18em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]"
+                      >
+                        Explore this suite <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href={`/booking?suite=${encodeURIComponent(suiteStories[activeSuite].name)}`}
+                        className="inline-flex items-center gap-2 bg-[#C6A15B] px-5 py-2.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#080808] no-underline transition-colors hover:bg-[#E4CC96]"
+                      >
+                        Book tier
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </TiltedCard>
+            </div>
+
+            <div className="grid gap-4 lg:col-span-5">
+              {suiteStories.map((suite, idx) => {
+                const isSelected = activeSuite === idx;
+                return (
+                  <button
+                    key={suite.number}
+                    type="button"
+                    onMouseEnter={() => setActiveSuite(idx)}
+                    onFocus={() => setActiveSuite(idx)}
+                    onClick={() => setActiveSuite(idx)}
+                    className="group w-full text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#E4CC96]"
+                  >
+                    <SpotlightCard
+                      spotlightColor="rgba(198, 161, 91, 0.2)"
+                      className={`flex items-center gap-4 border p-4 transition-all duration-300 sm:p-5 ${
+                        isSelected
+                          ? 'border-[#E4CC96]/65 bg-[#16130e]'
+                          : 'border-white/10 bg-[#0f0e0c] hover:border-[#C6A15B]/45'
+                      }`}
+                    >
+                      <div
+                        className="h-20 w-24 shrink-0 overflow-hidden border border-white/10 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.03]"
+                        style={{ backgroundImage: `url("${suite.image}")` }}
+                        aria-hidden="true"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#C6A15B]">
+                            {suite.number} · {suite.rate}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`h-px bg-[#E4CC96] transition-all duration-500 ${isSelected ? 'w-8 opacity-100' : 'w-0 opacity-0'}`}
+                          />
+                        </div>
+                        <p className="mt-1.5 truncate font-heading text-2xl text-[#FFFDF8]">
+                          {suite.name}
+                        </p>
+                        <p className="mt-1 truncate text-xs text-[#AAA398]">{suite.meta}</p>
+                      </div>
+                    </SpotlightCard>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -175,120 +400,321 @@ export function HomeSections() {
         <div className="comfort-copy max-w-xl" data-reveal>
           <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#94733B]">The art of comfort</p>
           <h2 id="comfort-title" className="mt-5 font-heading text-5xl font-normal leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
-            Made for the moments <em className="font-normal text-[#94733B]">in between.</em>
+            <BlurText text="Made for the moments" />{' '}
+            <em className="font-normal text-[#94733B]">in between.</em>
           </h2>
           <p className="mt-5 max-w-lg text-[13px] leading-8 text-[#57534B]">
             A good stay is more than a place to sleep. It is room to slow down, thoughtful details,
             and the ease of feeling looked after.
           </p>
-          <ul className="comfort-list mt-8 grid list-none gap-0 p-0">
-            <li className="flex items-center gap-4 border-t border-[#080808]/15 py-4 font-heading text-lg text-[#34312C]"><span className="font-sans text-[8px] tracking-[0.15em] text-[#94733B]">01</span> A softer place to land</li>
-            <li className="flex items-center gap-4 border-t border-[#080808]/15 py-4 font-heading text-lg text-[#34312C]"><span className="font-sans text-[8px] tracking-[0.15em] text-[#94733B]">02</span> Space to settle into your own rhythm</li>
-            <li className="flex items-center gap-4 border-t border-[#080808]/15 py-4 font-heading text-lg text-[#34312C]"><span className="font-sans text-[8px] tracking-[0.15em] text-[#94733B]">03</span> A warm, personal welcome</li>
+          <ul className="comfort-list mt-8 grid list-none gap-0 border-b border-[#080808]/15 p-0">
+            {comfortMoments.map((item, idx) => {
+              const isSelected = activeComfort === idx;
+              return (
+                <li key={item.index} className="border-t border-[#080808]/15">
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveComfort(idx)}
+                    onFocus={() => setActiveComfort(idx)}
+                    onClick={() => setActiveComfort(idx)}
+                    className="group w-full py-4 text-left transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#94733B]"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="flex items-center gap-4 font-heading text-lg text-[#34312C] transition-colors group-hover:text-[#080808]">
+                        <span className={`font-sans text-[8px] tracking-[0.15em] transition-colors ${isSelected ? 'font-semibold text-[#94733B]' : 'text-[#94733B]/70'}`}>
+                          {item.index}
+                        </span>
+                        {item.title}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className={`h-px bg-[#C6A15B] transition-all duration-500 ${isSelected ? 'w-10 opacity-100' : 'w-0 opacity-0 group-hover:w-6 group-hover:opacity-60'}`}
+                      />
+                    </div>
+                    <p
+                      className={`overflow-hidden pl-7 text-xs leading-6 text-[#57534B] transition-all duration-500 ${isSelected ? 'mt-2 max-h-20 opacity-100' : 'max-h-0 opacity-0'
+                        }`}
+                    >
+                      {item.note}
+                    </p>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </div>
-        <div
-          className="comfort-image min-h-[360px] bg-cover bg-center sm:min-h-[480px]"
-          style={{ backgroundImage: 'url("/images/gallery/684716070.jpg")' }}
-          role="img"
-          aria-label="A softly lit sitting area in a Grace Suites room"
-        />
+        <TiltedCard maxTilt={5} scaleOnHover={1.01}>
+          <div className="relative min-h-[360px] overflow-hidden border border-[#94733B]/25 bg-[#151515] sm:min-h-[480px]">
+            {comfortMoments.map((item, idx) => (
+              <div
+                key={item.image}
+                className="comfort-image absolute inset-0 bg-cover bg-center transition-opacity duration-700 ease-out"
+                style={{
+                  backgroundImage: `url("${item.image}")`,
+                  opacity: activeComfort === idx ? 1 : 0,
+                }}
+                role="img"
+                aria-hidden={activeComfort !== idx}
+                aria-label={item.alt}
+              />
+            ))}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#080808]/80 via-[#080808]/35 to-transparent px-5 py-4 text-[#F4F0E8]">
+              <span className="text-[9px] uppercase tracking-[0.22em] text-[#E4CC96]">
+                {comfortMoments[activeComfort].index} · {comfortMoments[activeComfort].title}
+              </span>
+              <span className="font-sans text-[8px] tracking-[0.18em] text-[#F4F0E8]/60">0{activeComfort + 1} / 03</span>
+            </div>
+          </div>
+        </TiltedCard>
       </section>
 
       <section
-        className="experience-section relative grid min-h-[620px] place-items-center bg-cover bg-center px-5 py-20 sm:min-h-[690px] sm:px-8"
-        style={{ backgroundImage: 'linear-gradient(90deg, rgb(8 8 8 / 70%), rgb(8 8 8 / 32%), rgb(8 8 8 / 66%)), url("/images/gallery/695461277.jpg")' }}
+        className="experience-section relative grid min-h-[640px] place-items-center overflow-hidden bg-[#080808] px-5 py-24 sm:min-h-[720px] sm:px-8"
         aria-labelledby="experience-title"
       >
-        <div className="experience-panel w-full max-w-2xl border border-[#E4CC96]/50 bg-[#080808]/75 px-7 py-12 text-center backdrop-blur-md sm:px-14 sm:py-16" data-reveal>
-          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">More than a place to stay</p>
-          <h2 id="experience-title" className="mt-5 font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl">
-            Make room for <em className="font-normal text-[#E4CC96]">what matters.</em>
-          </h2>
-          <p className="mx-auto mt-5 max-w-lg text-[13px] leading-7 text-[#F4F0E8]/70">
-            Whether Kanpur is a destination or a welcome pause along the way, let your stay be the
-            easy part of the journey.
-          </p>
-          <Link href="/contact" className="mt-6 inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]">
-            Get in touch <ArrowUpRight aria-hidden="true" />
-          </Link>
+        <div
+          className="experience-backdrop absolute inset-[-8%] z-0 bg-cover bg-center will-change-transform"
+          style={{ backgroundImage: 'url("/images/gallery/695461274.jpg")' }}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 z-[1] bg-gradient-to-b from-[#080808]/80 via-[#080808]/55 to-[#080808]/85"
+          aria-hidden="true"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-[2] -translate-y-1/2 opacity-40"
+        >
+          <ScrollVelocity
+            texts={[
+              'GRACE SUITES · KANPUR · QUIET LUXURY ·',
+              'BY MVR GRAND HOTEL · AN UNHURRIED STAY ·',
+            ]}
+            velocity={34}
+            className="font-heading text-[clamp(44px,7vw,92px)] uppercase tracking-[0.06em] text-[#E4CC96]/25"
+          />
+        </div>
+        <div className="experience-panel relative z-10 w-full max-w-2xl" data-reveal>
+          <SpotlightCard
+            spotlightColor="rgba(198, 161, 91, 0.22)"
+            className="relative border border-[#E4CC96]/50 bg-[#080808]/78 px-7 py-12 text-center backdrop-blur-md sm:px-14 sm:py-16"
+          >
+            <span aria-hidden="true" className="pointer-events-none absolute left-3 top-3 h-4 w-4 border-l border-t border-[#E4CC96]/65" />
+            <span aria-hidden="true" className="pointer-events-none absolute right-3 top-3 h-4 w-4 border-r border-t border-[#E4CC96]/65" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b border-l border-[#E4CC96]/65" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-3 right-3 h-4 w-4 border-b border-r border-[#E4CC96]/65" />
+
+            <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">
+              <ShinyText text="More than a place to stay" />
+            </p>
+            <h2 id="experience-title" className="mt-5 font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl">
+              <BlurText text="Make room for" className="justify-center" />{' '}
+              <em className="font-normal text-[#E4CC96]">what matters.</em>
+            </h2>
+            <p className="mx-auto mt-5 max-w-lg text-[13px] leading-7 text-[#F4F0E8]/75">
+              Whether Kanpur is a destination or a welcome pause along the way, let your stay be the
+              easy part of the journey.
+            </p>
+            <div className="mt-7 flex justify-center">
+              <Magnet padding={32} strength={4}>
+                <Link href="/contact" className="inline-flex items-center gap-3 border-b border-[#C6A15B]/75 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline transition-colors hover:text-[#E4CC96]">
+                  Get in touch <ArrowUpRight aria-hidden="true" />
+                </Link>
+              </Magnet>
+            </div>
+          </SpotlightCard>
         </div>
       </section>
 
-      <section id="gallery" className="gallery-story flex min-h-screen flex-col justify-center bg-[#151515] py-24" aria-labelledby="gallery-title">
-        <div className="gallery-story-heading px-6 pb-8 sm:px-12 lg:px-[8vw]" data-reveal>
-          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">A sense of place</p>
-          <h2 id="gallery-title" className="mt-5 max-w-3xl font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
-            The feeling of <em className="font-normal text-[#E4CC96]">Grace.</em>
-          </h2>
-          <p className="mt-3 text-[11px] leading-6 text-[#AAA398]">A closer look at the rooms and spaces that welcome you to GRACE SUITES.</p>
-        </div>
-        <div
-          className="gallery-track-viewport w-full overflow-x-auto overscroll-x-contain"
-          role="region"
-          aria-label="Hotel image gallery; scroll horizontally to explore"
-          tabIndex={0}
-        >
-          <div className="gallery-track flex w-max items-center gap-3 px-6 will-change-transform sm:gap-5 sm:px-12 lg:px-[8vw]">
+      <section id="gallery" className="gallery-story bg-[#151515] px-6 py-24 sm:px-12 lg:px-[8vw] lg:py-32" aria-labelledby="gallery-title">
+        <div className="mx-auto max-w-[1320px]">
+          <div className="flex flex-wrap items-end justify-between gap-6 pb-10" data-reveal>
+            <div>
+              <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">
+                <ShinyText text="A sense of place" />
+              </p>
+              <h2 id="gallery-title" className="mt-4 max-w-3xl font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
+                <BlurText text="The feeling of" />{' '}
+                <em className="font-normal text-[#E4CC96]">Grace.</em>
+              </h2>
+            </div>
+            <Link
+              href="/gallery"
+              className="inline-flex items-center gap-2 border border-[#C6A15B]/50 px-5 py-3 text-[10px] uppercase tracking-[0.18em] text-[#E4CC96] no-underline transition-colors hover:border-[#E4CC96] hover:bg-[#C6A15B] hover:text-[#080808]"
+            >
+              Explore the gallery <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
             {galleryFrames.map((frame, index) => (
-              <figure
+              <Link
                 key={frame.label}
-                className={`gallery-frame relative m-0 h-[420px] w-[78vw] shrink-0 bg-cover bg-center sm:h-[53vh] sm:w-[60vw] lg:h-[53vh] lg:max-h-[580px] lg:min-h-[330px] lg:w-[43vw] ${index === 1 || index === 3 ? 'sm:h-[43vh]' : ''}`}
-                style={{ backgroundImage: `linear-gradient(0deg, rgb(8 8 8 / 72%), transparent 48%), url("${frame.image}")` }}
+                href="/gallery"
+                className={`bento-gallery-tile group relative block overflow-hidden border border-[#C6A15B]/25 bg-[#0c0a08] ${frame.span}`}
               >
-                <figcaption className="absolute bottom-5 left-5 text-lg text-[#F4F0E8]">
-                  <span className="mr-3 font-sans text-[8px] tracking-[0.16em] text-[#E4CC96]">0{index + 1}</span>
-                  {frame.label}
-                </figcaption>
-              </figure>
+                <div
+                  className="absolute inset-0 bg-cover bg-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                  style={{ backgroundImage: `url("${frame.image}")` }}
+                />
+                <div
+                  className="absolute inset-0 bg-gradient-to-t from-[#080808]/88 via-[#080808]/15 to-transparent transition-opacity duration-500 group-hover:opacity-90"
+                  aria-hidden="true"
+                />
+                <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 font-mono text-[10px] tracking-[0.18em] text-[#E4CC96]/80">
+                  0{index + 1}
+                </span>
+                <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-7">
+                  <span className="text-[9px] uppercase tracking-[0.22em] text-[#E4CC96]">{frame.subtitle}</span>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <p className="font-heading text-2xl text-[#FFFDF8] sm:text-3xl">{frame.label}</p>
+                    <ArrowUpRight className="size-4 shrink-0 text-[#E4CC96] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                  </div>
+                </div>
+              </Link>
             ))}
           </div>
         </div>
-        <Link href="/gallery" className="gallery-link mx-6 mt-7 inline-flex items-center gap-3 self-start text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96] sm:mx-12 lg:mx-[8vw]">
-          Explore the gallery <ArrowUpRight aria-hidden="true" />
-        </Link>
       </section>
 
-      <section id="location" className="location-section relative grid min-h-[570px] grid-cols-1 items-center gap-9 overflow-hidden bg-[#080808] px-6 py-24 sm:px-12 lg:grid-cols-2 lg:gap-16 lg:px-[12vw]" aria-labelledby="location-title">
-        <div className="location-mark relative grid min-h-[220px] place-items-center overflow-hidden border border-[#E4CC96]/20 bg-[#0B0B0B] lg:min-h-[310px]" aria-hidden="true">
-          <span className="absolute h-36 w-36 rounded-full border border-[#C6A15B]/45" />
-          <MapPin className="relative z-10 h-10 w-10 bg-[#080808] p-2 text-[#C6A15B]" />
-          <span className="absolute h-[66%] w-px rotate-[38deg] bg-[#E4CC96]/20" />
-          <span className="absolute h-[66%] w-px -rotate-[38deg] bg-[#E4CC96]/20" />
-        </div>
+      <section id="location" className="location-section relative grid min-h-[600px] grid-cols-1 items-center gap-10 overflow-hidden bg-[#080808] px-6 py-24 sm:px-12 lg:grid-cols-2 lg:gap-16 lg:px-[10vw]" aria-labelledby="location-title">
+        <SpotlightCard
+          spotlightColor="rgba(198, 161, 91, 0.16)"
+          className="location-mark relative grid min-h-[340px] place-items-center overflow-hidden border border-[#E4CC96]/25 bg-[#0C0B09] p-6 lg:min-h-[390px]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgb(198_161_91/14%),transparent_68%)]"
+          />
+          <div className="absolute left-5 top-4 z-10 flex items-center gap-2 text-[9px] uppercase tracking-[0.2em] text-[#E4CC96]">
+            <Compass className="h-3.5 w-3.5 text-[#C6A15B]" aria-hidden="true" />
+            <DecryptedText text="26.4499° N · 80.3319° E" />
+          </div>
+
+          <div className="relative my-6 grid size-48 place-items-center sm:size-56" aria-hidden="true">
+            <span className="location-orbit-outer absolute inset-0 rounded-full border border-dashed border-[#C6A15B]/40" />
+            <span className="location-orbit-inner absolute inset-6 rounded-full border border-[#E4CC96]/30 border-t-[#E4CC96]" />
+            <span className="absolute inset-12 rounded-full border border-[#C6A15B]/20" />
+            <span className="absolute h-20 w-20 animate-ping rounded-full bg-[#C6A15B]/10 motion-reduce:animate-none" />
+            <div className="relative z-10 grid size-12 place-items-center rounded-full border border-[#E4CC96]/60 bg-[#080808] shadow-[0_0_25px_rgb(198_161_91/35%)]">
+              <MapPin className="h-5 w-5 text-[#E4CC96]" />
+            </div>
+          </div>
+
+          <div className="relative z-10 flex w-full flex-wrap items-center justify-center gap-2">
+            {kanpurNodes.map((node, idx) => {
+              const isSelected = activeNode === idx;
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onMouseEnter={() => setActiveNode(idx)}
+                  onFocus={() => setActiveNode(idx)}
+                  onClick={() => setActiveNode(idx)}
+                  className={`border px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] transition-colors ${isSelected
+                      ? 'border-[#E4CC96] bg-[#C6A15B]/20 text-[#F4F0E8]'
+                      : 'border-[#C6A15B]/25 bg-[#080808]/75 text-[#AAA398] hover:border-[#C6A15B]/60 hover:text-[#F4F0E8]'
+                    }`}
+                >
+                  {node.label} · {node.time}
+                </button>
+              );
+            })}
+          </div>
+          <p className="relative z-10 mt-3 text-center text-[11px] text-[#F4F0E8]/70">
+            {kanpurNodes[activeNode].detail}
+          </p>
+        </SpotlightCard>
+
         <div className="location-copy max-w-xl" data-reveal>
-          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">A city worth discovering</p>
+          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#E4CC96]">
+            <ShinyText text="A city worth discovering" />
+          </p>
           <h2 id="location-title" className="mt-5 font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl">
-            A gracious welcome <em className="font-normal text-[#E4CC96]">in Kanpur.</em>
+            <BlurText text="A gracious welcome" />{' '}
+            <em className="font-normal text-[#E4CC96]">in Kanpur.</em>
           </h2>
-          <p className="mt-5 max-w-lg text-[13px] leading-8 text-[#F4F0E8]/70">Make GRACE SUITES your starting point for time well spent in the city.</p>
-          <a
-            className="mt-6 inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]"
-            href="https://www.google.com/maps/search/?api=1&query=GRACE+SUITES+by+MVR+Kanpur"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Search GRACE SUITES on Maps <ArrowUpRight aria-hidden="true" />
-          </a>
+          <p className="mt-5 max-w-lg text-[13px] leading-8 text-[#F4F0E8]/70">
+            Make GRACE SUITES your starting point for time well spent in the city—with effortless airport, rail, and city-center access.
+          </p>
+          <div className="mt-7">
+            <Magnet padding={30} strength={4}>
+              <a
+                className="inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline hover:text-[#E4CC96]"
+                href="https://www.google.com/maps/search/?api=1&query=GRACE+SUITES+by+MVR+Kanpur"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Search GRACE SUITES on Maps <ArrowUpRight aria-hidden="true" />
+              </a>
+            </Magnet>
+          </div>
         </div>
-        <div className="location-caption absolute bottom-5 right-6 text-[8px] uppercase tracking-[0.18em] text-[#F4F0E8]/40 sm:right-12 lg:right-[12vw]">
+        <div className="location-caption absolute bottom-5 right-6 text-[8px] uppercase tracking-[0.18em] text-[#F4F0E8]/40 sm:right-12 lg:right-[10vw]">
           {SITE_CONFIG.location} <span className="px-2 text-[#C6A15B]">·</span> India
         </div>
       </section>
 
-      <section className="booking-close flex min-h-[510px] flex-col items-center justify-center bg-[#F4F0E8] px-6 py-24 text-center text-[#080808]" aria-labelledby="booking-close-title">
-        <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#94733B]">Your time begins here</p>
-        <h2 id="booking-close-title" className="mt-5 max-w-4xl font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
-          Your exceptional stay <em className="font-normal text-[#94733B]">starts with a hello.</em>
-        </h2>
-        <p className="mt-5 max-w-lg text-[13px] leading-7 text-[#57534B]">Tell us what brings you to Kanpur. We’ll be glad to help you plan your stay.</p>
-        <div className="booking-close-actions mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-7">
-          <Link href="/booking" className="gold-button inline-flex min-h-12 items-center gap-3 bg-[#C6A15B] px-6 text-[9px] uppercase tracking-[0.16em] text-[#080808] no-underline transition-colors hover:bg-[#E4CC96]">
-            Book your stay <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
-          </Link>
-          <Link href="/contact" className="text-link inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#080808] no-underline hover:text-[#94733B]">
-            Make an enquiry <ArrowUpRight aria-hidden="true" />
-          </Link>
+      <section className="booking-close relative flex min-h-[560px] flex-col items-center justify-center overflow-hidden bg-[#F4F0E8] px-6 pt-24 pb-20 text-center text-[#080808]" aria-labelledby="booking-close-title">
+        <div
+          aria-hidden="true"
+          className="booking-vignette-left pointer-events-none absolute left-8 top-14 hidden h-56 w-40 overflow-hidden border border-[#94733B]/30 shadow-lg lg:block"
+        >
+          <div
+            className="h-full w-full bg-cover bg-center"
+            style={{ backgroundImage: 'url("/images/gallery/room3.jpg")' }}
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="booking-vignette-right pointer-events-none absolute bottom-20 right-8 hidden h-56 w-40 overflow-hidden border border-[#94733B]/30 shadow-lg lg:block"
+        >
+          <div
+            className="h-full w-full bg-cover bg-center"
+            style={{ backgroundImage: 'url("/images/gallery/room8.jpg")' }}
+          />
+        </div>
+
+        <div className="relative z-10 flex flex-col items-center">
+          <div aria-hidden="true" className="mb-6 grid size-16 place-items-center">
+            <svg viewBox="0 0 100 100" className="booking-crest size-16 text-[#94733B]">
+              <defs>
+                <path
+                  id="graceSealPath"
+                  d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+                />
+              </defs>
+              <text fill="currentColor" fontSize="9.2" letterSpacing="3.4">
+                <textPath href="#graceSealPath">GRACE SUITES · BY MVR GRAND HOTEL ·</textPath>
+              </text>
+            </svg>
+          </div>
+          <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#94733B]">Your time begins here</p>
+          <h2 id="booking-close-title" className="mt-5 max-w-4xl font-heading text-5xl font-normal leading-none tracking-tight sm:text-6xl lg:text-7xl">
+            <BlurText text="Your exceptional stay" className="justify-center" />{' '}
+            <em className="font-normal text-[#94733B]">starts with a hello.</em>
+          </h2>
+          <p className="mt-5 max-w-lg text-[13px] leading-7 text-[#57534B]">
+            Tell us what brings you to Kanpur. We’ll be glad to help you plan your stay.
+          </p>
+          <div className="booking-close-actions mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row sm:gap-7">
+            <Magnet padding={36} strength={5}>
+              <Link href="/booking" className="gold-button inline-flex min-h-12 items-center gap-3 bg-[#C6A15B] px-6 text-[9px] uppercase tracking-[0.16em] text-[#080808] no-underline transition-colors hover:bg-[#E4CC96]">
+                Book your stay <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+            </Magnet>
+            <Link href="/contact" className="text-link inline-flex items-center gap-3 border-b border-[#C6A15B]/65 pb-2 text-[9px] uppercase tracking-[0.16em] text-[#080808] no-underline hover:text-[#94733B]">
+              Make an enquiry <ArrowUpRight aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+
+        <div aria-hidden="true" className="mt-16 w-full border-t border-[#94733B]/15 pt-5 opacity-70">
+          <ScrollVelocity
+            texts={['RESERVE DIRECT · BEST RATE GUARANTEED · KANPUR · GRACE SUITES BY MVR GRAND HOTEL ·']}
+            velocity={28}
+            className="text-[10px] uppercase tracking-[0.26em] text-[#94733B]"
+          />
         </div>
       </section>
     </div>
