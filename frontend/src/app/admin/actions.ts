@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { requireAdmin } from '@/lib/admin/guard';
 import { LEAD_STATUSES, type LeadStatus } from '@/lib/admin/store';
 import { leadsStore } from '@/lib/admin/leads-store';
@@ -31,9 +31,11 @@ export async function saveRates(next: Rate[]) {
 
   try {
     const rates = await ratesStore.saveAll(next, accessToken);
+    revalidateTag('suite-catalog');
     revalidatePath('/admin/rooms');
     revalidatePath('/suites');
     revalidatePath('/booking');
+    revalidatePath('/rooms/[slug]', 'page');
     revalidatePath('/');
     return { ok: true, rates };
   } catch (error) {
@@ -48,9 +50,11 @@ export async function syncRoomsCatalog() {
   const { accessToken } = await requireAdmin();
   try {
     const rates = await ratesStore.syncCatalog(accessToken);
+    revalidateTag('suite-catalog');
     revalidatePath('/admin/rooms');
     revalidatePath('/suites');
     revalidatePath('/booking');
+    revalidatePath('/rooms/[slug]', 'page');
     revalidatePath('/');
     return { ok: true as const, rates };
   } catch (error) {

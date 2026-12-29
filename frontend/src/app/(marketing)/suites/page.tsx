@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: 'Browse the suites at Grace Suites in Kanpur, Uttar Pradesh, and request your stay.',
 };
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export default async function SuitesPage() {
   const suites = await getSuiteCatalog();

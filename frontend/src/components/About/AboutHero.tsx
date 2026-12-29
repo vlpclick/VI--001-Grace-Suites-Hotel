@@ -1,11 +1,14 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Magnet } from '@/components/effects/Magnet';
 import { ShinyText } from '@/components/effects/ShinyText';
 import { Button } from '@/components/ui/button';
+import { prefersReducedMotion } from '@/lib/motion';
 import { HERO_IMAGE, serif } from './about-data';
 import { cn } from '@/lib/utils';
 
@@ -15,8 +18,34 @@ const lines = ['A quiet place in a busy city.']; // TODO: your own headline
 export function AboutHero() {
   const reduce = useReducedMotion();
   const imgRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: imgRef, offset: ['start start', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], ['-6%', '8%']);
+  const parallaxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = imgRef.current;
+    const inner = parallaxRef.current;
+    if (!host || !inner || prefersReducedMotion()) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        inner,
+        { yPercent: -6, scale: 1.06 },
+        {
+          yPercent: 8,
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: host,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: true,
+          },
+        },
+      );
+    }, host);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <section className="relative isolate overflow-hidden bg-[#080808]">
@@ -86,10 +115,11 @@ export function AboutHero() {
           transition={{ duration: 1.2, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="relative aspect-[4/5] w-full overflow-hidden border border-primary/45"
         >
-          <motion.div
+          <div
+            ref={parallaxRef}
             aria-hidden
-            style={{ y: reduce ? 0 : y, backgroundImage: `url("${HERO_IMAGE}")` }}
-            className="absolute inset-x-0 -top-[10%] -bottom-[10%] bg-cover bg-[position:40%_center]"
+            style={{ backgroundImage: `url("${HERO_IMAGE}")` }}
+            className="absolute inset-x-0 -top-[10%] -bottom-[10%] bg-cover bg-[position:40%_center] will-change-transform"
           />
         </motion.div>
       </div>

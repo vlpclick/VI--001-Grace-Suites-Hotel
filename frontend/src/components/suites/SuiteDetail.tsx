@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CONTACT } from '@/components/contact/contact-data';
+import { ClipMaskReveal } from '@/components/effects/ClipMaskReveal';
 import { CountUp } from '@/components/effects/CountUp';
 import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { TiltedCard } from '@/components/effects/TiltedCard';
@@ -134,15 +135,17 @@ export function SuiteDetail({
                     className="group block focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[var(--grace-gold-light)]"
                   >
                     <TiltedCard maxTilt={5} scaleOnHover={1.01}>
-                      <div className="aspect-[4/3] overflow-hidden border border-white/10">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={o.image}
-                          alt=""
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      </div>
+                      <ClipMaskReveal direction="up">
+                        <div className="aspect-[4/3] overflow-hidden border border-white/10">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={o.image}
+                            alt=""
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        </div>
+                      </ClipMaskReveal>
                     </TiltedCard>
                     <h3 className={cn(serif, 'mt-5 text-2xl transition-colors group-hover:text-[var(--grace-gold-light)]')}>
                       {o.name}

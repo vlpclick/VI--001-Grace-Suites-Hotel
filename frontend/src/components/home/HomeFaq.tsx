@@ -28,7 +28,7 @@ export function HomeFaq() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="scroll-mt-24 border-t border-white/10 bg-background px-[6vw] py-[clamp(80px,10vw,140px)]"
+      className="relative z-10 scroll-mt-24 border-t border-white/10 bg-[#080808] px-[6vw] py-[clamp(80px,10vw,140px)]"
     >
       <script
         type="application/ld+json"

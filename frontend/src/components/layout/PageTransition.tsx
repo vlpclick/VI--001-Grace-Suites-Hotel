@@ -90,8 +90,8 @@ export function PageTransition({ children }: { children: ReactNode }) {
         tl.fromTo(
           badge,
           { autoAlpha: 1, y: 0 },
-          { autoAlpha: 0, y: -10, duration: 0.28, ease: 'power2.in' },
-          0.14,
+          { autoAlpha: 0, y: -8, duration: 0.16, ease: 'power2.in' },
+          0.02,
         );
       }
 
@@ -102,23 +102,23 @@ export function PageTransition({ children }: { children: ReactNode }) {
             {
               scaleY: 0,
               transformOrigin: 'top center',
-              duration: 0.7,
-              stagger: 0.055,
-              ease: 'power4.inOut',
+              duration: 0.34,
+              stagger: 0.025,
+              ease: 'power3.out',
             },
-            0.12,
+            0.02,
           );
           break;
         }
         case 'split-doors': {
           tl.to(
             '.pt-door-left',
-            { xPercent: -102, duration: 0.82, ease: 'power4.inOut' },
-            0.15,
+            { xPercent: -102, duration: 0.36, ease: 'power3.out' },
+            0.02,
           ).to(
             '.pt-door-right',
-            { xPercent: 102, duration: 0.82, ease: 'power4.inOut' },
-            0.15,
+            { xPercent: 102, duration: 0.36, ease: 'power3.out' },
+            0.02,
           );
           break;
         }
@@ -126,21 +126,21 @@ export function PageTransition({ children }: { children: ReactNode }) {
           tl.fromTo(
             '.pt-iris-veil',
             { clipPath: 'circle(150% at 50% 50%)' },
-            { clipPath: 'circle(0% at 50% 50%)', duration: 0.85, ease: 'power3.inOut' },
-            0.12,
+            { clipPath: 'circle(0% at 50% 50%)', duration: 0.38, ease: 'power3.out' },
+            0.02,
           ).fromTo(
             '.pt-iris-ring',
-            { scale: 1.35, autoAlpha: 0.75 },
-            { scale: 0.15, autoAlpha: 0, duration: 0.82, ease: 'power3.inOut' },
-            0.12,
+            { scale: 1.25, autoAlpha: 0.7 },
+            { scale: 0.15, autoAlpha: 0, duration: 0.36, ease: 'power3.out' },
+            0.02,
           );
           break;
         }
         case 'editorial-wipe': {
           tl.to(
             '.pt-wipe-panel',
-            { xPercent: 102, duration: 0.8, ease: 'power4.inOut' },
-            0.14,
+            { xPercent: 102, duration: 0.35, ease: 'power3.out' },
+            0.02,
           );
           break;
         }
@@ -150,11 +150,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
             {
               scaleY: 0,
               transformOrigin: 'top center',
-              duration: 0.5,
-              stagger: { amount: 0.36, from: 'center', grid: [3, 4] },
-              ease: 'power3.inOut',
+              duration: 0.26,
+              stagger: { amount: 0.14, from: 'center', grid: [3, 4] },
+              ease: 'power3.out',
             },
-            0.12,
+            0.02,
           );
           break;
         }
@@ -164,31 +164,31 @@ export function PageTransition({ children }: { children: ReactNode }) {
             {
               scaleY: 0,
               transformOrigin: 'top center',
-              duration: 0.58,
-              stagger: 0.055,
-              ease: 'power3.inOut',
+              duration: 0.28,
+              stagger: 0.025,
+              ease: 'power3.out',
             },
-            0.12,
+            0.02,
           );
           break;
         }
         case 'diagonal-sweep': {
           tl.to(
             '.pt-diagonal-panel',
-            { xPercent: -115, duration: 0.82, ease: 'power4.inOut' },
-            0.14,
+            { xPercent: -115, duration: 0.36, ease: 'power3.out' },
+            0.02,
           );
           break;
         }
         case 'aperture-gate': {
           tl.to(
             '.pt-gate-top',
-            { yPercent: -102, duration: 0.8, ease: 'power4.inOut' },
-            0.14,
+            { yPercent: -102, duration: 0.35, ease: 'power3.out' },
+            0.02,
           ).to(
             '.pt-gate-bottom',
-            { yPercent: 102, duration: 0.8, ease: 'power4.inOut' },
-            0.14,
+            { yPercent: 102, duration: 0.35, ease: 'power3.out' },
+            0.02,
           );
           break;
         }
@@ -196,12 +196,12 @@ export function PageTransition({ children }: { children: ReactNode }) {
           tl.fromTo(
             '.pt-keycard-line',
             { scaleX: 0 },
-            { scaleX: 1, duration: 0.28, ease: 'power2.out' },
-            0.05,
+            { scaleX: 1, duration: 0.14, ease: 'power2.out' },
+            0,
           ).to(
             '.pt-keycard-panel',
-            { xPercent: 102, duration: 0.68, ease: 'power4.inOut' },
-            0.28,
+            { xPercent: 102, duration: 0.32, ease: 'power3.out' },
+            0.08,
           );
           break;
         }
@@ -210,11 +210,11 @@ export function PageTransition({ children }: { children: ReactNode }) {
             '.pt-brass-layer',
             {
               yPercent: -102,
-              duration: 0.72,
-              stagger: { each: 0.09, from: 'end' },
-              ease: 'power4.inOut',
+              duration: 0.34,
+              stagger: { each: 0.045, from: 'end' },
+              ease: 'power3.out',
             },
-            0.12,
+            0.02,
           );
           break;
         }

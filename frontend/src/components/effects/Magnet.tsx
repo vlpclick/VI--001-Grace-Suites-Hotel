@@ -53,16 +53,24 @@ export function Magnet({
     return () => window.removeEventListener('mousemove', handleMove);
   }, [active, disabled, padding, reducedMotion, strength]);
 
+  const hasOffset = active || offset.x !== 0 || offset.y !== 0;
+
   return (
     <div
       ref={ref}
       className={cn('inline-block', className)}
-      style={{
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-        transition: active
-          ? 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)'
-          : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
-      }}
+      style={
+        hasOffset
+          ? {
+              transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+              transition: active
+                ? 'transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+            }
+          : {
+              transition: 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+            }
+      }
     >
       {children}
     </div>

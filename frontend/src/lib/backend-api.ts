@@ -25,11 +25,30 @@ interface BackendEnvelope<T> {
   data: T;
 }
 
+export interface BackendFetchOptions extends RequestInit {
+  token?: string;
+  /** Request timeout in milliseconds before aborting (default 8000ms). */
+  timeoutMs?: number;
+  /** Skip reading Next.js request headers so static/ISR routes stay cacheable. */
+  skipForwardedHeaders?: boolean;
+  /** Next.js fetch cache revalidation config. */
+  next?: {
+    revalidate?: number | false;
+    tags?: string[];
+  };
+}
+
 export async function backendFetch<T>(
   path: string,
-  options: RequestInit & { token?: string } = {},
+  options: BackendFetchOptions = {},
 ): Promise<T> {
-  const { token, headers: extraHeaders, ...init } = options;
+  const {
+    token,
+    timeoutMs = 8000,
+    skipForwardedHeaders = false,
+    headers: extraHeaders,
+    ...init
+  } = options;
   const reqHeaders = new Headers(extraHeaders);
 
   if (!reqHeaders.has('Content-Type') && init.body) {
@@ -39,30 +58,41 @@ export async function backendFetch<T>(
     reqHeaders.set('Authorization', `Bearer ${token}`);
   }
 
-  try {
-    const incoming = await headers();
-    const forwardedFor = incoming.get('x-forwarded-for');
-    const realIp = incoming.get('x-real-ip');
-    if (forwardedFor && !reqHeaders.has('x-forwarded-for')) {
-      reqHeaders.set('x-forwarded-for', forwardedFor);
+  if (!skipForwardedHeaders) {
+    try {
+      const incoming = await headers();
+      const forwardedFor = incoming.get('x-forwarded-for');
+      const realIp = incoming.get('x-real-ip');
+      if (forwardedFor && !reqHeaders.has('x-forwarded-for')) {
+        reqHeaders.set('x-forwarded-for', forwardedFor);
+      }
+      if (realIp && !reqHeaders.has('x-real-ip')) {
+        reqHeaders.set('x-real-ip', realIp);
+      }
+    } catch {
+      // headers() is unavailable outside a request context.
     }
-    if (realIp && !reqHeaders.has('x-real-ip')) {
-      reqHeaders.set('x-real-ip', realIp);
-    }
-  } catch {
-    // headers() is unavailable outside a request context.
   }
 
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const targetUrl = `${getBackendBaseUrl()}/api/v1${normalizedPath}`;
+  const timeoutSignal = timeoutMs > 0 ? AbortSignal.timeout(timeoutMs) : undefined;
+  const signal =
+    init.signal && timeoutSignal && typeof AbortSignal.any === 'function'
+      ? AbortSignal.any([init.signal, timeoutSignal])
+      : (init.signal ?? timeoutSignal);
+
+  const hasNextCacheConfig = 'next' in init && init.next !== undefined;
+  const fetchInit: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } } = {
+    ...init,
+    headers: reqHeaders,
+    signal,
+    ...(init.cache === undefined && !hasNextCacheConfig ? { cache: 'no-store' as const } : {}),
+  };
 
   let response: Response;
   try {
-    response = await fetch(targetUrl, {
-      ...init,
-      headers: reqHeaders,
-      cache: 'no-store',
-    });
+    response = await fetch(targetUrl, fetchInit);
   } catch {
     throw new BackendApiError(
       `Backend API is unreachable at ${getBackendBaseUrl()}. Make sure the Express backend server is running.`,

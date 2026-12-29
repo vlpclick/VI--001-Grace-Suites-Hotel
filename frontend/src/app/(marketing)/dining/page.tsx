@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Coffee, Utensils, Wine } from 'lucide-react';
 import { BlurText } from '@/components/effects/BlurText';
+import { ClipMaskReveal } from '@/components/effects/ClipMaskReveal';
 import { ShinyText } from '@/components/effects/ShinyText';
 import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { TiltedCard } from '@/components/effects/TiltedCard';
@@ -49,14 +50,16 @@ export default function DiningPage() {
 
       <section className="mx-auto grid max-w-6xl gap-12 px-[6vw] pb-20 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <TiltedCard maxTilt={5} scaleOnHover={1.01}>
-          <div className="overflow-hidden border border-primary/40 bg-[#120e0b]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/gallery/684714948.jpg"
-              alt="Suite kitchenette and dining corner at Grace Suites"
-              className="aspect-[4/3] w-full object-cover"
-            />
-          </div>
+          <ClipMaskReveal direction="center-x">
+            <div className="overflow-hidden border border-primary/40 bg-[#120e0b]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/gallery/684714948.jpg"
+                alt="Suite kitchenette and dining corner at Grace Suites"
+                className="aspect-[4/3] w-full object-cover"
+              />
+            </div>
+          </ClipMaskReveal>
         </TiltedCard>
 
         <ul className="grid gap-4">

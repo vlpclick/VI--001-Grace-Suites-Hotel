@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import type { GuestMeta } from '@/lib/admin/more-store';
 import { focusRing, ghostBtn, moduleCard, moduleField, moduleMuted } from './ui';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +19,7 @@ export type GuestRow = {
 const money = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
 const day = (value: string) => new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: 'short' }).format(new Date(`${value}T00:00:00`));
 
-export function GuestHistoryTable({ guests, returningCount, meta }: { guests: GuestRow[]; returningCount: number; meta: Record<string, GuestMeta> }) {
+export function GuestHistoryTable({ guests, returningCount }: { guests: GuestRow[]; returningCount: number }) {
   const [filter, setFilter] = useState<'all' | 'returning' | 'new'>('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);

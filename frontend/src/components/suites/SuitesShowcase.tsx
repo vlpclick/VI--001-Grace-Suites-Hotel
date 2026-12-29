@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import { ClipMaskReveal } from '@/components/effects/ClipMaskReveal';
 import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { EXTRA_PERSON_CHARGE, serif, type Suite } from './suites-data';
@@ -47,12 +48,14 @@ function SuiteItem({
     >
       {/* Phones: primary photo + thumbnail switcher */}
       <div className="mb-7 md:hidden">
-        <div
-          role="img"
-          aria-label={suite.name}
-          className="aspect-[4/3] border border-primary/35 bg-cover bg-center"
-          style={{ backgroundImage: `url("${selectedImage}")`, backgroundPosition: suite.position }}
-        />
+        <ClipMaskReveal direction="up">
+          <div
+            role="img"
+            aria-label={suite.name}
+            className="aspect-[4/3] border border-primary/35 bg-cover bg-center"
+            style={{ backgroundImage: `url("${selectedImage}")`, backgroundPosition: suite.position }}
+          />
+        </ClipMaskReveal>
       </div>
 
       <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#c6a15b]">
@@ -177,10 +180,14 @@ export function SuitesShowcase({ suites }: { suites: Suite[] }) {
                 <motion.div
                   key={`${s.slug}-${photo}`}
                   initial={false}
-                  animate={{ opacity: i === active ? 1 : 0, scale: i === active ? 1 : 1.05 }}
-                  transition={{ duration: reduce ? 0 : 0.7, ease }}
+                  animate={{
+                    opacity: i === active ? 1 : 0,
+                    scale: i === active ? 1 : 1.08,
+                    clipPath: i === active ? 'inset(0% 0% 0% 0%)' : 'inset(8% 0% 0% 0%)',
+                  }}
+                  transition={{ duration: reduce ? 0 : 0.78, ease }}
                   style={{ backgroundImage: `url("${photo}")`, backgroundPosition: s.position }}
-                  className="absolute inset-0 bg-cover"
+                  className="absolute inset-0 bg-cover will-change-[transform,opacity,clip-path]"
                 />
               );
             })}

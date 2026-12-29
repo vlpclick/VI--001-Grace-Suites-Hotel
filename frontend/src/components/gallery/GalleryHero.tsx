@@ -21,7 +21,7 @@ export function GalleryHero() {
           <BlurText text="Gallery" />
         </h1>
         <p className="mt-6 max-w-[48ch] text-[15px] leading-7 text-muted-foreground">
-          Explore the suites and spaces at Grace Suites. Drag the 3D strip or select any photo below to see it larger.
+          Explore the suites and spaces at Grace Suites. Browse the showcase stage or select any photo below to inspect it larger.
         </p>
       </div>
     </section>

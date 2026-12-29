@@ -38,10 +38,15 @@ function BentoTile({
   onOpen: (id: string) => void;
 }) {
   return (
-    <li className={cn('gallery-bento-item flex', getBentoSpan(index, photo))}>
+    <motion.li
+      initial={{ opacity: 0, y: 14, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.42, delay: Math.min(index, 8) * 0.03, ease }}
+      className={cn('gallery-bento-item flex h-full', getBentoSpan(index, photo))}
+    >
       <SpotlightCard
         spotlightColor="rgba(198, 161, 91, 0.2)"
-        className="flex w-full border border-[#C6A15B]/25 bg-[#120e0b] transition-colors hover:border-[#E4CC96]/65"
+        className="flex h-full w-full border border-[#C6A15B]/25 bg-[#120e0b] transition-colors hover:border-[#E4CC96]/65"
       >
         <button
           type="button"
@@ -80,7 +85,7 @@ function BentoTile({
           </span>
         </button>
       </SpotlightCard>
-    </li>
+    </motion.li>
   );
 }
 
@@ -340,26 +345,9 @@ export function GalleryBrowser() {
   const [viewMode, setViewMode] = useState<'grid' | 'space'>('grid');
   const [openId, setOpenId] = useState<string | null>(null);
   const [morph, setMorph] = useState<string | null>(null);
-  const gridRef = useRef<HTMLUListElement>(null);
 
   const items = filter === 'All' ? PHOTOS : PHOTOS.filter((p) => p.category === filter);
   const index = openId ? items.findIndex((p) => p.id === openId) : -1;
-
-  useEffect(() => {
-    const grid = gridRef.current;
-    if (!grid || viewMode !== 'grid' || prefersReducedMotion()) return;
-    const ctx = gsap.context(() => {
-      gsap.from('.gallery-bento-item', {
-        scale: 0.9,
-        autoAlpha: 0,
-        y: 20,
-        duration: 0.55,
-        stagger: { amount: 0.25, from: 'center' },
-        ease: 'expo.out',
-      });
-    }, grid);
-    return () => ctx.revert();
-  }, [filter, viewMode]);
 
   function open(id: string) {
     setMorph(id);
@@ -445,7 +433,6 @@ export function GalleryBrowser() {
           <SpatialView key={`space-${filter}`} items={items} onOpen={open} />
         ) : (
           <ul
-            ref={gridRef}
             key={`grid-${filter}`}
             className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-flow-dense lg:grid-cols-12 lg:auto-rows-[250px]"
           >

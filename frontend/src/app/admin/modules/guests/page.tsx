@@ -48,7 +48,6 @@ export default async function GuestHistoryPage() {
     { label: 'Total stays', value: totalStays, detail: 'Confirmed reservations' },
     { label: 'Total spent', value: formattedSpent, detail: `Avg ${formattedAverage} per stay` },
   ];
-  const meta = Object.fromEntries(guestMeta.entries());
 
   return (
     <ModulePage title="Guest history" subtitle="Understand guest loyalty, stay patterns and lifetime value.">
@@ -58,7 +57,7 @@ export default async function GuestHistoryPage() {
             <Kpi key={stat.label} label={stat.label} value={String(stat.value)} note={stat.detail} />
           ))}
         </div>
-        <GuestHistoryTable guests={guests} returningCount={returningCount} meta={meta} />
+        <GuestHistoryTable guests={guests} returningCount={returningCount} />
       </>
     </ModulePage>
   );

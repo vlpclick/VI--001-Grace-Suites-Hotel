@@ -6,7 +6,7 @@ import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants';
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-[#050505] px-6 pb-5 pt-14 text-[#F4F0E8] sm:px-12 lg:px-[8vw] lg:pt-[72px]">
+    <footer className="relative z-20 isolate overflow-hidden bg-[#050505] px-6 pb-5 pt-14 text-[#F4F0E8] [transform:translateZ(0)] sm:px-12 lg:px-[8vw] lg:pt-[72px]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C6A15B]/55 to-transparent"

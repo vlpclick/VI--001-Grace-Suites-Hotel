@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Coffee, ConciergeBell, Sparkles, Wifi } from 'lucide-react';
 import { BlurText } from '@/components/effects/BlurText';
+import { ClipMaskReveal } from '@/components/effects/ClipMaskReveal';
 import { ShinyText } from '@/components/effects/ShinyText';
 import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { TiltedCard } from '@/components/effects/TiltedCard';
@@ -69,14 +70,16 @@ export default function AmenitiesPage() {
         </ul>
 
         <TiltedCard maxTilt={5} scaleOnHover={1.01}>
-          <div className="overflow-hidden border border-primary/40 bg-[#120e0b]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/gallery/room9.jpg"
-              alt="The lounge area at Grace Suites"
-              className="aspect-[4/5] w-full object-cover"
-            />
-          </div>
+          <ClipMaskReveal direction="up">
+            <div className="overflow-hidden border border-primary/40 bg-[#120e0b]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/gallery/room9.jpg"
+                alt="The lounge area at Grace Suites"
+                className="aspect-[4/5] w-full object-cover"
+              />
+            </div>
+          </ClipMaskReveal>
         </TiltedCard>
       </section>
 

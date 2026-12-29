@@ -1,138 +1,362 @@
 'use client';
 
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Quote, Star } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Magnet } from '@/components/effects/Magnet';
+import { scrollWithLenis } from '@/components/layout/SmoothScroll';
+import { prefersReducedMotion, useReducedMotionFlag } from '@/lib/motion';
+import type { LanternCameraState } from './LanternScene3D';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+const LanternScene3D = dynamic(
+  () => import('./LanternScene3D').then((mod) => mod.LanternScene3D),
+  { ssr: false, loading: () => null },
+);
 
 const testimonials = [
   {
-    quote: 'Quiet, beautiful room and the staff remembered our names. The garden view is lovely.',
+    id: 'Clara',
+    quote: '“Quiet, beautiful room and the staff remembered our names. The garden view is lovely.”',
     name: 'Clara V.',
     source: 'Google review',
-    photo: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80',
+    photo:
+      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&h=160&q=80',
   },
   {
-    quote: 'Breakfast was excellent and airport pick-up was on time.',
+    id: 'Ananya',
+    quote: '“Breakfast was excellent and airport pick-up was on time.”',
     name: 'Ananya R.',
     source: 'Guest feedback',
-    photo: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=160&h=160&q=80',
+    photo:
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=160&h=160&q=80',
   },
   {
-    quote: 'A calm place in a busy city. Would stay again.',
+    id: 'Sophie',
+    quote: '“A calm place in a busy city. Would stay again.”',
     name: 'Sophie L.',
     source: 'Google review',
-    photo: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=160&h=160&q=80',
+    photo:
+      'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=160&h=160&q=80',
   },
+] as const;
+
+const STORY_LABELS = ['Introduction', 'Clara', 'Ananya', 'Sophie', 'Book'] as const;
+
+const CAMERA_KEYFRAMES: Array<Partial<LanternCameraState>> = [
+  { x: 14, z: 34, a: 0.08, b: 0.08, c: 0.08 },
+  { x: 0, z: 12, a: 1 },
+  { x: 14, z: 12, b: 1 },
+  { x: 28, z: 12, c: 1 },
+  { x: 14, z: 34, a: 1, b: 1, c: 1 },
 ];
 
 export function TestimonialsSection() {
-  const reduceMotion = useReducedMotion();
+  const reducedMotion = useReducedMotionFlag();
+  const trackRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<ScrollTrigger | null>(null);
+  const cameraStateRef = useRef<LanternCameraState>({
+    x: 14,
+    z: 34,
+    a: 0.08,
+    b: 0.08,
+    c: 0.08,
+  });
+
+  const [activeDot, setActiveDot] = useState(0);
+  const [inView, setInView] = useState(false);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || reducedMotion) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: '250px 0px' },
+    );
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  useIsomorphicLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track || prefersReducedMotion()) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      const panels = gsap.utils.toArray<HTMLElement>('.lantern-panel', track);
+      if (panels.length < 5) return;
+
+      gsap.set(panels.slice(1), { autoAlpha: 0 });
+      gsap.set(panels[0], { autoAlpha: 1, y: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: track,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const nextDot = Math.round(self.progress * 4);
+            setActiveDot((prev) => (prev === nextDot ? prev : nextDot));
+          },
+        },
+      });
+
+      triggerRef.current = tl.scrollTrigger ?? null;
+
+      for (let i = 1; i < panels.length; i++) {
+        const at = i - 1;
+        tl.to(panels[i - 1], { autoAlpha: 0, y: -60, duration: 0.35 }, at)
+          .to(
+            cameraStateRef.current,
+            { ...CAMERA_KEYFRAMES[i], duration: 1, ease: 'power2.inOut' },
+            at,
+          )
+          .fromTo(
+            panels[i],
+            { autoAlpha: 0, y: 12 },
+            { autoAlpha: 1, y: 0, duration: 0.3 },
+            at + 0.55,
+          );
+
+        const words = panels[i].querySelectorAll('.lantern-word');
+        if (words.length) {
+          tl.from(
+            words,
+            {
+              opacity: 0,
+              y: 24,
+              rotation: 5,
+              duration: 0.2,
+              stagger: 0.25 / words.length,
+            },
+            at + 0.55,
+          );
+        }
+      }
+
+      const heading = track.querySelector('.lantern-intro-heading');
+      if (heading) {
+        gsap.from(heading, {
+          y: 44,
+          opacity: 0,
+          duration: 1.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: track,
+            start: 'top 78%',
+            once: true,
+          },
+        });
+      }
+    }, track);
+
+    return () => {
+      triggerRef.current = null;
+      ctx.revert();
+    };
+  }, []);
+
+  const scrollToStory = (index: number) => {
+    const trigger = triggerRef.current;
+    if (trigger) {
+      const targetY = trigger.start + ((trigger.end - trigger.start) * index) / 4;
+      scrollWithLenis(targetY, 1.5);
+      return;
+    }
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const top = window.scrollY + rect.top;
+    const maxScroll = Math.max(track.offsetHeight - window.innerHeight, 0);
+    scrollWithLenis(top + (maxScroll * index) / 4, 1.5);
+  };
+
+  if (reducedMotion) {
+    return (
+      <section
+        id="testimonials"
+        aria-labelledby="testimonials-title"
+        className="relative z-10 isolate bg-[#F4F0E9] px-[7vw] py-20 text-[#17130D]"
+      >
+        <div className="mx-auto max-w-4xl">
+          <div className="mb-16">
+            <h2
+              id="testimonials-title"
+              className="font-heading text-5xl font-normal leading-[0.95] tracking-tight sm:text-6xl"
+            >
+              Little moments.
+              <em className="block font-normal text-[#93743C]">Lasting impressions.</em>
+            </h2>
+            <p className="mt-6 max-w-[36ch] text-[15px] leading-relaxed text-[#6F685D]">
+              Scroll to light a lantern for each guest’s story. Portraits are illustrative.
+            </p>
+          </div>
+
+          <div className="grid gap-16">
+            {testimonials.map((t) => (
+              <div key={t.name}>
+                <blockquote className="font-heading text-3xl leading-[1.15] text-[#17130D] sm:text-4xl">
+                  {t.quote}
+                </blockquote>
+                <div className="mt-6 flex items-center gap-3.5">
+                  <img
+                    src={t.photo}
+                    alt={`${t.name} illustrative portrait`}
+                    className="size-14 rounded-full border border-[#93743C] object-cover"
+                  />
+                  <div>
+                    <p className="text-sm font-medium text-[#17130D]">{t.name}</p>
+                    <p className="text-xs text-[#6F685D]">
+                      {t.source} <span className="ml-2 text-[#93743C]">★★★★★</span>
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-20">
+            <h3 className="font-heading text-4xl font-normal leading-[0.98] text-[#17130D] sm:text-5xl">
+              Now leave a light of your own.
+            </h3>
+            <Link
+              href="/booking"
+              className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#17130D] px-7 py-4 text-xs font-bold uppercase tracking-[0.12em] text-white no-underline transition-colors hover:bg-[#93743C]"
+            >
+              Make your own memories
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
-      className="relative isolate overflow-hidden bg-[#F4F0E8] px-6 py-24 text-[#15120d] sm:px-12 sm:py-32 lg:px-[8vw] lg:py-40"
+      id="testimonials"
       aria-labelledby="testimonials-title"
+      className="relative z-10 isolate bg-[#F4F0E9] text-[#17130D]"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgb(198_161_91/16%),transparent_55%)]"
-      />
-      <motion.span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-20 size-[26rem] rounded-full border border-[#94733B]/10"
-        animate={reduceMotion ? undefined : { rotate: 360 }}
-        transition={{ duration: 80, repeat: Infinity, ease: 'linear' }}
-      />
-
-      <div className="relative mx-auto max-w-[1300px]">
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 28 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-3xl text-center"
+      <div ref={trackRef} className="relative h-[500vh]">
+        <div
+          className="sticky top-0 h-[100svh] overflow-hidden"
+          style={{
+            background: 'radial-gradient(70% 70% at 50% 0, #EEE4D1, #F4F0E9)',
+          }}
         >
-          <p className="text-[9px] uppercase tracking-[0.28em] text-[#94733B]">As told by our guests</p>
-          <h2
-            id="testimonials-title"
-            className="mt-5 font-heading text-5xl font-normal leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl"
-          >
-            Little moments.
-            <em className="block font-normal text-[#94733B]">Lasting impressions.</em>
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-[13px] leading-7 text-[#57534B]">
-            The details of a stay are best told by the people who have experienced them.
-          </p>
-          <p className="mt-3 text-[9px] uppercase tracking-[0.12em] text-[#7b715f]">
-            Guest feedback · Portraits are illustrative
-          </p>
-        </motion.div>
+          <LanternScene3D stateRef={cameraStateRef} active={inView} />
 
-        <div className="mt-14 grid gap-4 md:grid-cols-3 lg:mt-20">
-          {testimonials.map((testimonial, index) => (
-            <motion.article
-              key={testimonial.name}
-              initial={reduceMotion ? false : { opacity: 0, y: 34 }}
-              whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-              whileHover={reduceMotion ? undefined : { y: -7, rotate: index === 1 ? 0 : index === 0 ? -0.5 : 0.5 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{
-                duration: 0.7,
-                delay: reduceMotion ? 0 : index * 0.12,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              className="group relative flex min-h-[300px] flex-col overflow-hidden border border-[#94733B]/20 bg-white/55 p-7 shadow-[0_16px_50px_rgb(43_34_18/5%)] backdrop-blur-sm transition-colors hover:bg-white/80 sm:p-8"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute -right-3 -top-4 text-[#C6A15B]/10 transition-transform duration-500 group-hover:rotate-[-12deg] group-hover:scale-110"
+          {/* Story 0: Intro */}
+          <div className="lantern-panel pointer-events-none absolute left-[7vw] max-md:bottom-[6vh] max-md:top-auto md:top-1/2 md:[translate:0_-50%] w-[min(560px,86vw)]">
+            <div className="lantern-intro-heading">
+              <p className="mb-3 text-[10px] uppercase tracking-[0.26em] text-[#93743C]">
+                As told by our guests
+              </p>
+              <h2
+                id="testimonials-title"
+                className="font-heading text-[clamp(44px,6.8vw,96px)] font-normal leading-[0.95] tracking-tight text-[#17130D]"
               >
-                <Quote className="size-24" strokeWidth={1} />
-              </span>
-              <div className="relative flex items-center justify-between gap-3 border-b border-[#94733B]/20 pb-5">
-                <div className="flex min-w-0 items-center gap-3">
-                  <span
-                    role="img"
-                    aria-label="Illustrative guest portrait"
-                    className="size-12 shrink-0 rounded-full border border-[#C6A15B]/45 bg-cover bg-center shadow-[0_4px_16px_rgb(43_34_18/15%)]"
-                    style={{ backgroundImage: `url("${testimonial.photo}")` }}
-                  />
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-medium tracking-wide text-[#27231c]">{testimonial.name}</p>
-                    <p className="mt-1 truncate text-[9px] uppercase tracking-[0.12em] text-[#7b715f]">{testimonial.source}</p>
-                  </div>
-                </div>
-                <div className="flex shrink-0 items-center gap-0.5" role="img" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }, (_, starIndex) => (
-                    <Star key={starIndex} className="size-3 fill-[#C6A15B] text-[#C6A15B] sm:size-3.5" aria-hidden="true" />
-                  ))}
-                </div>
-              </div>
-              <blockquote className="relative mt-6 flex-1 font-heading text-[25px] leading-[1.28] text-[#27231c] sm:text-[27px]">
-                “{testimonial.quote}”
-              </blockquote>
-              <div className="mt-7 flex justify-end">
-                <span aria-hidden="true" className="mb-1 h-px w-9 bg-[#C6A15B] transition-all duration-500 group-hover:w-14" />
-              </div>
-            </motion.article>
-          ))}
-        </div>
+                Little moments.
+                <em className="block font-normal text-[#93743C]">Lasting impressions.</em>
+              </h2>
+              <p className="mt-6 max-w-[36ch] text-[15px] leading-relaxed text-[#6F685D]">
+                Scroll to light a lantern for each guest’s story. Portraits are illustrative.
+              </p>
+            </div>
+          </div>
 
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.7, delay: reduceMotion ? 0 : 0.2 }}
-          className="mt-12 flex justify-center lg:mt-16"
-        >
-          <Link
-            href="/booking"
-            className="group inline-flex min-h-12 items-center gap-3 bg-[#15120d] px-6 text-[9px] uppercase tracking-[0.16em] text-[#F4F0E8] no-underline transition-colors hover:bg-[#C6A15B] hover:text-[#080808] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#94733B]"
+          {/* Stories 1..3: Guest reviews word-by-word */}
+          {testimonials.map((t) => (
+            <div
+              key={t.id}
+              className="lantern-panel pointer-events-none absolute left-[7vw] max-md:bottom-[6vh] max-md:top-auto md:top-1/2 md:[translate:0_-50%] w-[min(560px,86vw)]"
+              style={{ opacity: 0, visibility: 'hidden' }}
+            >
+              <blockquote className="font-heading text-[clamp(30px,4vw,56px)] font-normal leading-[1.12] text-[#17130D]">
+                {t.quote.split(' ').map((word, wordIdx) => (
+                  <span key={`${t.id}-${wordIdx}`} className="lantern-word mr-[0.24em] inline-block">
+                    {word}
+                  </span>
+                ))}
+              </blockquote>
+              <div className="mt-8 flex items-center gap-3.5">
+                <img
+                  src={t.photo}
+                  alt={`${t.name} illustrative portrait`}
+                  className="size-14 shrink-0 rounded-full border border-[#93743C] object-cover"
+                />
+                <div>
+                  <p className="text-[15px] font-normal text-[#17130D]">{t.name}</p>
+                  <p className="text-xs text-[#6F685D]">
+                    {t.source}{' '}
+                    <span className="ml-2 text-[#93743C]" aria-label="5 out of 5 stars">
+                      ★★★★★
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* Story 4: Final CTA */}
+          <div
+            className="lantern-panel absolute left-[7vw] max-md:bottom-[6vh] max-md:top-auto md:top-1/2 md:[translate:0_-50%] w-[min(560px,86vw)]"
+            style={{ opacity: 0, visibility: 'hidden' }}
           >
-            Make your own memories
-            <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
-          </Link>
-        </motion.div>
+            <h2 className="font-heading text-[clamp(44px,6.8vw,96px)] font-normal leading-[0.95] tracking-tight text-[#17130D]">
+              Now leave a light of your own.
+            </h2>
+            <div className="mt-8 inline-block">
+              <Magnet padding={32} strength={4}>
+                <Link
+                  href="/booking"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#17130D] px-7 py-4 text-xs font-bold uppercase tracking-[0.12em] text-white no-underline transition-colors hover:bg-[#93743C] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#93743C]"
+                >
+                  Make your own memories
+                  <ArrowUpRight
+                    className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </Magnet>
+            </div>
+          </div>
+
+          {/* Right-edge story progress dots */}
+          <nav
+            aria-label="Stories"
+            className="absolute right-4 top-[30%] z-10 grid gap-1.5 md:top-1/2 md:-translate-y-1/2"
+          >
+            {STORY_LABELS.map((label, idx) => {
+              const isCurrent = activeDot === idx;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-label={label}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  onClick={() => scrollToStory(idx)}
+                  className="size-6 cursor-pointer border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#93743C]"
+                  style={{
+                    background: isCurrent
+                      ? 'radial-gradient(circle, #93743C 7px, transparent 8px)'
+                      : 'radial-gradient(circle, #6F685D 4px, transparent 5px)',
+                  }}
+                />
+              );
+            })}
+          </nav>
+        </div>
       </div>
     </section>
   );

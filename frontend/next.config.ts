@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: false,
   },
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'gsap', 'three'],
+  },
 };
 
 export default nextConfig;

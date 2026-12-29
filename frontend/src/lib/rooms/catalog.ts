@@ -23,7 +23,11 @@ interface BackendRoom {
 
 export async function getSuiteCatalog(): Promise<Suite[]> {
   try {
-    const rooms = await backendFetch<BackendRoom[]>('/rooms');
+    const rooms = await backendFetch<BackendRoom[]>('/rooms', {
+      timeoutMs: 1200,
+      skipForwardedHeaders: true,
+      next: { revalidate: 30, tags: ['suite-catalog'] },
+    });
     const catalog = createSuiteList();
     const bySlug = new Map(rooms.map((room) => [room.slug, room]));
     const byName = new Map(rooms.map((room) => [room.name, room]));

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { ScrollChapterRail } from '@/components/effects/ScrollChapterRail';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <StoreProvider>
           <SmoothScroll />
+          <ScrollChapterRail />
           <Navbar />
           <main>{children}</main>
           <Footer />

@@ -7,9 +7,14 @@ import {
   CHECK_IN_DISPLAY,
   CHECK_OUT_DISPLAY,
   EXTRA_PERSON_CHARGE,
+  createSuiteList,
 } from '@/components/suites/suites-data';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
+
+export function generateStaticParams() {
+  return createSuiteList().map((suite) => ({ slug: suite.slug }));
+}
 
 interface RoomDetailPageProps {
   params: Promise<{ slug: string }>;
