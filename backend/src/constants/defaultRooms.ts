@@ -20,7 +20,7 @@ export const DEFAULT_ROOMS = [
     ],
     images: [
       '/images/gallery/684714058.jpg',
-      '/images/gallery/684714064.jpg',
+      '/images/gallery/room2.jpg',
       '/images/gallery/684714975.jpg',
     ],
   },
@@ -45,7 +45,7 @@ export const DEFAULT_ROOMS = [
     ],
     images: [
       '/images/gallery/684716070.jpg',
-      '/images/gallery/684716063.jpg',
+      '/images/gallery/room4.jpg',
       '/images/gallery/684714948.jpg',
     ],
   },

@@ -54,7 +54,7 @@ export function LanternScene3D({ stateRef, active }: LanternScene3DProps) {
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.domElement.className = 'pointer-events-none absolute inset-0 h-full w-full';
     host.appendChild(renderer.domElement);
 
@@ -202,11 +202,10 @@ export function LanternScene3D({ stateRef, active }: LanternScene3DProps) {
       posAttr.needsUpdate = true;
 
       const farScale = state.z > 12 ? Math.max(1, 1.1 / camera.aspect) : 1;
-      camera.position.set(
-        state.x + mouseX * 1.5,
-        0,
-        state.z * (1 + (farScale - 1) * ((state.z - 12) / 22)),
-      );
+      const targetX = state.x + mouseX * 1.5;
+      const targetZ = state.z * (1 + (farScale - 1) * ((state.z - 12) / 22));
+      camera.position.x += (targetX - camera.position.x) * 0.24;
+      camera.position.z += (targetZ - camera.position.z) * 0.24;
 
       renderer.render(scene, camera);
     };

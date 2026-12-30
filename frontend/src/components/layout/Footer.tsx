@@ -6,7 +6,7 @@ import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants';
 
 export function Footer() {
   return (
-    <footer className="relative z-20 isolate overflow-hidden bg-[#050505] px-6 pb-5 pt-14 text-[#F4F0E8] [transform:translateZ(0)] sm:px-12 lg:px-[8vw] lg:pt-[72px]">
+    <footer className="relative z-20 isolate overflow-hidden bg-[#050505] px-6 pb-0 pt-14 text-[#F4F0E8] [transform:translateZ(0)] sm:px-12 lg:px-[8vw] lg:pt-[72px]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#C6A15B]/55 to-transparent"
@@ -45,6 +45,19 @@ export function Footer() {
       <div className="mx-auto flex max-w-[1300px] flex-col gap-2 pt-5 text-[10px] uppercase leading-relaxed tracking-[0.1em] text-[#F4F0E8]/40 sm:flex-row sm:justify-between">
         <span>© {new Date().getFullYear()} {SITE_CONFIG.name}. All rights reserved.</span>
         <span>A MVR hospitality experience</span>
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mx-auto mt-6 max-w-[1300px] select-none overflow-hidden text-center"
+      >
+        <p className="m-0 -mb-[0.12em] whitespace-nowrap font-heading text-[clamp(48px,14.2vw,206px)] font-normal leading-[0.84] tracking-[-0.025em] text-[#F4F0E8]/[0.13]">
+          Grace Su
+          <span className="relative inline-block">
+            ı
+            <span className="absolute left-1/2 top-[0.12em] size-[0.14em] -translate-x-1/2 bg-[#C6A15B]" />
+          </span>
+          tes
+        </p>
       </div>
     </footer>
   );

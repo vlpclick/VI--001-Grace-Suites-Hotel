@@ -6,17 +6,7 @@ import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-type VelocityListener = (velocity: number) => void;
-
 let activeLenis: Lenis | null = null;
-const velocityListeners = new Set<VelocityListener>();
-
-export function subscribeLenisVelocity(listener: VelocityListener): () => void {
-  velocityListeners.add(listener);
-  return () => {
-    velocityListeners.delete(listener);
-  };
-}
 
 export function scrollWithLenis(target: string | number, duration = 1.35) {
   if (activeLenis) {
@@ -48,17 +38,16 @@ export function SmoothScroll() {
 
     gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({
-      lerp: 0.08,
-      wheelMultiplier: 0.95,
+      lerp: 0.1,
+      wheelMultiplier: 1,
       smoothWheel: true,
       autoRaf: false,
       anchors: true,
     });
     activeLenis = lenis;
 
-    const handleScroll = ({ velocity }: { velocity: number }) => {
+    const handleScroll = () => {
       ScrollTrigger.update();
-      velocityListeners.forEach((cb) => cb(velocity));
     };
 
     const updateLenis = (time: number) => lenis.raf(time * 1000);
@@ -86,10 +75,9 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (isUtilityRoute) return;
-    // Wait for the route transition veil to finish before refreshing ScrollTrigger measurements.
     const timer = window.setTimeout(() => {
       ScrollTrigger.refresh();
-    }, 420);
+    }, 80);
     return () => window.clearTimeout(timer);
   }, [pathname, isUtilityRoute]);
 

@@ -6,7 +6,7 @@ import { SpotlightCard } from '@/components/effects/SpotlightCard';
 import { Button } from '@/components/ui/button';
 import { CONTACT } from '@/components/contact/contact-data';
 import { FaqAccordion } from './FaqAccordion';
-import { HOME_FAQ } from './home-faq-data';
+import { HOME_FAQ } from './home-data';
 import { cn } from '@/lib/utils';
 
 const serif = 'font-[family-name:var(--font-display,Georgia,"Times_New_Roman",serif)]';
@@ -28,7 +28,7 @@ export function HomeFaq() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="relative z-10 scroll-mt-24 border-t border-white/10 bg-[#080808] px-[6vw] py-[clamp(80px,10vw,140px)]"
+      className="relative z-10 scroll-mt-24 bg-[#080808] px-[6vw] py-[clamp(72px,9vw,128px)]"
     >
       <script
         type="application/ld+json"
@@ -50,7 +50,10 @@ export function HomeFaq() {
             The things guests ask us most before they arrive.
           </p>
 
-          <SpotlightCard className="mt-10 border border-primary/35 p-6">
+          <SpotlightCard
+            spotlightColor="rgba(198, 161, 91, 0.22)"
+            className="mt-10 border border-primary/40 bg-[#100d09] p-6"
+          >
             <p className={cn(serif, 'text-2xl')}>Cannot find your answer?</p>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               Write or call and a real person will reply.

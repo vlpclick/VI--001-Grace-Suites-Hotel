@@ -9,6 +9,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Magnet } from '@/components/effects/Magnet';
 import { scrollWithLenis } from '@/components/layout/SmoothScroll';
 import { prefersReducedMotion, useReducedMotionFlag } from '@/lib/motion';
+import { useNearViewport } from './HomeFlowPrimitives';
 import type { LanternCameraState } from './LanternScene3D';
 
 const useIsomorphicLayoutEffect =
@@ -69,19 +70,7 @@ export function TestimonialsSection() {
   });
 
   const [activeDot, setActiveDot] = useState(0);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track || reducedMotion) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: '250px 0px' },
-    );
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, [reducedMotion]);
+  const { shouldMount, isActive } = useNearViewport(trackRef, { disabled: reducedMotion });
 
   useIsomorphicLayoutEffect(() => {
     const track = trackRef.current;
@@ -101,7 +90,7 @@ export function TestimonialsSection() {
           trigger: track,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: 0.6,
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const nextDot = Math.round(self.progress * 4);
@@ -247,14 +236,14 @@ export function TestimonialsSection() {
       aria-labelledby="testimonials-title"
       className="relative z-10 isolate bg-[#F4F0E9] text-[#17130D]"
     >
-      <div ref={trackRef} className="relative h-[500vh]">
+      <div ref={trackRef} className="relative h-[280svh] md:h-[360svh]">
         <div
           className="sticky top-0 h-[100svh] overflow-hidden"
           style={{
             background: 'radial-gradient(70% 70% at 50% 0, #EEE4D1, #F4F0E9)',
           }}
         >
-          <LanternScene3D stateRef={cameraStateRef} active={inView} />
+          {shouldMount && <LanternScene3D stateRef={cameraStateRef} active={isActive} />}
 
           {/* Story 0: Intro */}
           <div className="lantern-panel pointer-events-none absolute left-[7vw] max-md:bottom-[6vh] max-md:top-auto md:top-1/2 md:[translate:0_-50%] w-[min(560px,86vw)]">
