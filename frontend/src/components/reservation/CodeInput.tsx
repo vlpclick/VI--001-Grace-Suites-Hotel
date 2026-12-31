@@ -30,28 +30,39 @@ export function CodeInput({
 }) {
   const labelId = useId();
   const refs = useRef<(HTMLInputElement | null)[]>([]);
+  // Mirrors the latest code synchronously so focus handlers never read a stale length before re-render.
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
   const focusAt = (i: number) => refs.current[Math.max(0, Math.min(length - 1, i))]?.focus();
 
   useEffect(() => {
-    if (autoFocus) focusAt(value.length);
+    if (autoFocus) focusAt(valueRef.current.length);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function commitValue(next: string) {
+    valueRef.current = next;
+    onChange(next);
+  }
 
   function type(i: number, raw: string) {
     const ch = cleanCode(raw.slice(-1), 1);
     if (!ch) return;
-    const at = Math.min(i, value.length); // never leave a gap
-    onChange((value.slice(0, at) + ch + value.slice(at + 1)).slice(0, length));
+    const current = valueRef.current;
+    const at = Math.min(i, current.length); // never leave a gap
+    commitValue((current.slice(0, at) + ch + current.slice(at + 1)).slice(0, length));
     focusAt(at + 1);
   }
 
   function onKey(i: number, e: KeyboardEvent<HTMLInputElement>) {
+    const current = valueRef.current;
     if (e.key === 'Backspace') {
       e.preventDefault();
-      if (value[i]) {
-        onChange(value.slice(0, i) + value.slice(i + 1));
+      if (current[i]) {
+        commitValue(current.slice(0, i) + current.slice(i + 1));
       } else if (i > 0) {
-        onChange(value.slice(0, i - 1) + value.slice(i));
+        commitValue(current.slice(0, i - 1) + current.slice(i));
         focusAt(i - 1);
       }
     } else if (e.key === 'ArrowLeft') {
@@ -59,14 +70,14 @@ export function CodeInput({
       focusAt(i - 1);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      focusAt(Math.min(i + 1, value.length));
+      focusAt(Math.min(i + 1, current.length));
     }
   }
 
   function onPaste(e: ClipboardEvent<HTMLInputElement>) {
     e.preventDefault();
     const text = cleanCode(e.clipboardData.getData('text'), length);
-    onChange(text);
+    commitValue(text);
     focusAt(text.length);
   }
 
@@ -90,7 +101,7 @@ export function CodeInput({
             onKeyDown={(e) => onKey(i, e)}
             onPaste={onPaste}
             onFocus={(e) => {
-              if (i > value.length) focusAt(value.length);
+              if (i > valueRef.current.length) focusAt(valueRef.current.length);
               else e.currentTarget.select();
             }}
             aria-label={`${label}, character ${i + 1} of ${length}`}

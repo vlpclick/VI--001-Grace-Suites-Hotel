@@ -77,30 +77,36 @@ export function ReservationsTable({ initial }: { initial: Reservation[] }) {
           <tbody>
             {shown.map((r) => {
               const n = nightsBetween(r.checkIn, r.checkOut);
+              const initials = r.guestName.trim().split(/\s+/).map((p) => p[0] ?? '').slice(0, 2).join('').toUpperCase() || 'G';
               return (
-                <tr key={r.reference} className="border-b border-white/[0.06] align-top">
-                  <td className="px-3 py-4 font-mono text-xs text-[#e4cc96]">{r.reference}</td>
+                <tr key={r.reference} className="group border-b border-white/[0.06] align-top transition-colors duration-200 hover:bg-white/[0.03]">
+                  <td className="px-3 py-4 font-mono text-xs text-[#e8ce95]">{r.reference}</td>
                   <td className="px-3 py-4">
-                    <p className="text-[15px] text-[#fffdf8]">{r.guestName}</p>
-                    <p className={cn('mt-0.5 text-xs', muted)}>{r.guestEmail}</p>
-                    <p className={cn('text-xs', muted)}>{r.guestPhone}</p>
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e8ce95] to-[#b8914a] text-xs font-semibold text-[#14100b] transition-transform duration-200 group-hover:scale-105">{initials}</span>
+                      <div>
+                        <p className="text-[15px] font-medium text-[#fffdf8]">{r.guestName}</p>
+                        <p className={cn('mt-0.5 text-xs', muted)}>{r.guestEmail}</p>
+                        <p className={cn('text-xs', muted)}>{r.guestPhone}</p>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-3 py-4">
                     <p>{formatDate(r.checkIn)}</p>
                     <p className={cn('mt-0.5 text-xs', muted)}>{n} {n === 1 ? 'night' : 'nights'}, {r.guests} {r.guests === 1 ? 'guest' : 'guests'}</p>
                   </td>
                   <td className="px-3 py-4">{r.suite}</td>
-                  <td className="px-3 py-4"><span className={cn('rounded-full border px-3 py-1 text-xs capitalize', RES_CHIP[r.status])}>{r.status}</span></td>
+                  <td className="px-3 py-4"><span className={cn('rounded-full border px-3 py-1 text-xs font-medium capitalize', RES_CHIP[r.status])}>{r.status}</span></td>
                   <td className="px-3 py-4">
                     <div className="flex flex-wrap gap-2">
                       {r.status === 'requested' && (
-                        <button type="button" onClick={() => apply(r.reference, 'confirmed')} className={cn('h-8 rounded-full bg-[#c6a15b] px-4 text-xs font-medium text-[#080808] hover:bg-[#e4cc96]', focusRing)}>Confirm</button>
+                        <button type="button" onClick={() => apply(r.reference, 'confirmed')} className={cn('h-8 rounded-full bg-gradient-to-r from-[#ebd096] to-[#cfa961] px-4 text-xs font-medium text-[#14100b] transition hover:brightness-105', focusRing)}>Confirm</button>
                       )}
                       {r.status !== 'cancelled' &&
                         (armed === r.reference ? (
-                          <button type="button" onClick={() => apply(r.reference, 'cancelled')} onBlur={() => setArmed('')} autoFocus className={cn('h-8 rounded-full border border-[#ff8a75] px-4 text-xs text-[#ff8a75] hover:bg-[#ff8a75] hover:text-[#080808]', focusRing)}>Yes, cancel</button>
+                          <button type="button" onClick={() => apply(r.reference, 'cancelled')} onBlur={() => setArmed('')} autoFocus className={cn('h-8 rounded-full border border-[#ff8a75] bg-[#3d1c15] px-4 text-xs font-medium text-[#ff9f88] transition hover:bg-[#ff8a75] hover:text-[#14100b]', focusRing)}>Yes, cancel</button>
                         ) : (
-                          <button type="button" onClick={() => setArmed(r.reference)} className={cn('h-8 rounded-full border border-white/15 px-4 text-xs text-[#d8d2c6] hover:border-[#ff8a75] hover:text-[#ff8a75]', focusRing)}>Cancel</button>
+                          <button type="button" onClick={() => setArmed(r.reference)} className={cn('h-8 rounded-full border border-white/15 px-4 text-xs text-[#d8d2c6] transition hover:border-[#ff8a75] hover:text-[#ff9f88]', focusRing)}>Cancel</button>
                         ))}
                     </div>
                   </td>

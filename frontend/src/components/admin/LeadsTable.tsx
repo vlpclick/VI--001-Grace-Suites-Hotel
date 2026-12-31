@@ -75,11 +75,18 @@ export function LeadsTable({ initial }: { initial: Lead[] }) {
             </tr>
           </thead>
           <tbody>
-            {shown.map((l) => (
-              <tr key={l.id} className="border-b border-white/[0.06] align-top">
+            {shown.map((l) => {
+              const initials = l.name.trim().split(/\s+/).map((p) => p[0] ?? '').slice(0, 2).join('').toUpperCase() || 'G';
+              return (
+              <tr key={l.id} className="group border-b border-white/[0.06] align-top transition-colors duration-200 hover:bg-white/[0.03]">
                 <td className="px-3 py-4">
-                  <p className="text-[15px] text-[#fffdf8]">{l.name}</p>
-                  <p className={cn('mt-0.5 text-xs', muted)}>{day(l.createdAt)}</p>
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e8ce95] to-[#b8914a] text-xs font-semibold text-[#14100b] transition-transform duration-200 group-hover:scale-105">{initials}</span>
+                    <div>
+                      <p className="text-[15px] font-medium text-[#fffdf8]">{l.name}</p>
+                      <p className={cn('mt-0.5 text-xs', muted)}>{day(l.createdAt)}</p>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-3 py-4">
                   <a href={`mailto:${l.email}`} className={cn('flex items-center gap-2 hover:text-[#e4cc96]', muted)}><Mail className="size-3.5" aria-hidden />{l.email}</a>
@@ -96,7 +103,7 @@ export function LeadsTable({ initial }: { initial: Lead[] }) {
                     <select
                       value={l.status}
                       onChange={(e) => change(l.id, e.target.value as LeadStatus)}
-                      className={cn('h-9 cursor-pointer rounded-full border bg-transparent px-3 text-xs capitalize outline-none', focusRing, LEAD_CHIP[l.status])}
+                      className={cn('h-9 cursor-pointer rounded-full border px-3 text-xs font-medium capitalize outline-none transition', focusRing, LEAD_CHIP[l.status])}
                     >
                       {LEAD_STATUSES.map((s) => (
                         <option key={s} value={s} className="bg-[#14110e] text-[#f4f0e8]">{s}</option>
@@ -105,7 +112,8 @@ export function LeadsTable({ initial }: { initial: Lead[] }) {
                   </label>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
         {!shown.length && <p className={cn('py-10 text-center text-sm', muted)}>No leads match.</p>}

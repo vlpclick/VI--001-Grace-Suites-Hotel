@@ -12,9 +12,9 @@ import { cn } from '@/lib/utils';
 type StaffDraft = Omit<Staff, 'id' | 'lastActive' | 'owner'> & { id?: string };
 const emptyDraft = (): StaffDraft => ({ name: '', email: '', roleId: '', status: 'invited', phone: '', department: '', shift: '' });
 const statusClass: Record<Staff['status'], string> = {
-  active: 'bg-emerald-400/10 text-emerald-300',
-  invited: 'bg-amber-400/10 text-amber-300',
-  deactivated: 'bg-white/10 text-[#aaa398]',
+  active: 'border border-[#3fa876]/35 bg-[#153626] text-[#6ce0a6]',
+  invited: 'border border-[#c6a15b]/40 bg-[#2d2415] text-[#e8ce95]',
+  deactivated: 'border border-white/15 bg-white/5 text-[#9c9487]',
 };
 
 export function StaffManager({ initial, roles }: { initial: Staff[]; roles: Role[] }) {
@@ -67,14 +67,23 @@ export function StaffManager({ initial, roles }: { initial: Staff[]; roles: Role
 
   return (
     <>
-      <div className="grid gap-5 sm:grid-cols-3">
-        {[
-          ['Team members', staff.length, 'Accounts in directory'],
-          ['Active', staff.filter((member) => member.status === 'active').length, 'Signed-in staff'],
-          ['Invitations pending', staff.filter((member) => member.status === 'invited').length, 'Awaiting activation'],
-        ].map(([label, count, note]) => (
-          <Kpi key={String(label)} label={String(label)} value={String(count)} note={String(note)} />
-        ))}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Kpi label="Team members" icon="chat" variant="arrivals" value={String(staff.length)} note="Accounts in directory" />
+        <Kpi
+          label="Active"
+          icon="calendarCheck"
+          variant="confirm"
+          value={String(staff.filter((member) => member.status === 'active').length)}
+          note="Signed-in staff"
+          trendUp
+        />
+        <Kpi
+          label="Invitations pending"
+          icon="clock"
+          variant="leads"
+          value={String(staff.filter((member) => member.status === 'invited').length)}
+          note="Awaiting activation"
+        />
       </div>
 
       <section className={cn(moduleCard, 'p-5 sm:p-7')}>
@@ -121,13 +130,13 @@ export function StaffManager({ initial, roles }: { initial: Staff[]; roles: Role
                 const role = roles.find((item) => item.id === member.roleId);
                 const initials = member.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toLocaleUpperCase();
                 return (
-                  <tr key={member.id} className="border-b border-white/[0.06]">
+                  <tr key={member.id} className="group border-b border-white/[0.06] transition-colors duration-200 hover:bg-white/[0.03]">
                     <td className="px-3 py-4">
                       <div className="flex items-center gap-3">
-                        <span className={cn(serif, 'grid size-10 shrink-0 place-items-center rounded-full bg-[#c6a15b] text-sm font-semibold text-[#080808]')}>{initials}</span>
+                        <span className={cn(serif, 'grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e8ce95] to-[#b8914a] text-sm font-semibold text-[#14100b] shadow-inner transition-transform duration-200 group-hover:scale-105')}>{initials}</span>
                         <div>
-                          <p className="text-[15px] text-[#fffdf8]">{member.name}{member.owner ? ' · Owner' : ''}</p>
-                          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wide text-[#c6a15b]">{member.id}</p>
+                          <p className="text-[15px] font-medium text-[#fffdf8]">{member.name}{member.owner ? ' · Owner' : ''}</p>
+                          <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wide text-[#d8c088]">{member.id}</p>
                         </div>
                       </div>
                     </td>

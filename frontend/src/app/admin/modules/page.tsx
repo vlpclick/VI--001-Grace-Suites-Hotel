@@ -111,10 +111,10 @@ export default function ModulesPage() {
                     className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full bg-[#c6a15b]/[0.07] blur-2xl transition group-hover:bg-[#c6a15b]/[0.14]"
                   />
                   <div className="relative flex items-center justify-between">
-                    <span className="grid size-12 place-items-center rounded-2xl border border-[#c6a15b]/25 bg-[#c6a15b]/[0.08] text-[#e4cc96]">
-                      <Icon className="size-5" strokeWidth={1.6} aria-hidden />
+                    <span className="grid size-12 place-items-center rounded-2xl border border-[#c6a15b]/25 bg-[#c6a15b]/[0.12] text-[#e8ce95] transition-all duration-300 group-hover:scale-105 group-hover:bg-[#e8ce95] group-hover:text-[#14100b]">
+                      <Icon className="size-5" strokeWidth={1.65} aria-hidden />
                     </span>
-                    <span className="font-mono text-xs text-white/35">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="font-mono text-xs text-white/35 transition-colors group-hover:text-[#e8ce95]/70">{String(index + 1).padStart(2, '0')}</span>
                   </div>
                   <div className="relative mt-5">
                     <h3 className="text-lg text-[#fffdf8]">{module}</h3>
