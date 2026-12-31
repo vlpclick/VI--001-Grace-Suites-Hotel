@@ -220,37 +220,28 @@ export function GraceGallerySection() {
     >
       <div ref={trackRef} className="relative h-[160svh] md:h-[210svh]">
         <div
-          className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden px-6 py-16 sm:px-12 lg:px-[8vw]"
+          className="sticky top-0 flex h-[100svh] flex-col justify-center gap-4 overflow-hidden px-4 pt-14 pb-4 sm:gap-6 sm:px-10 sm:py-14 lg:justify-between lg:gap-4 lg:px-[8vw]"
           style={{
             background:
               'radial-gradient(ellipse at 12% 8%, rgba(190, 166, 119, 0.16), transparent 38%), #F5F2EB',
           }}
         >
-          {shouldMount && (
-            <GallerySilkScene3D
-              stateRef={silkStateRef}
-              active={isActive}
-              images={images}
-              onUnsupported={() => setWebglFailed(true)}
-            />
-          )}
-
-          {/* Top editorial masthead */}
-          <div className="relative z-10 mx-auto w-full max-w-[1360px]">
-            <div className="mb-4 flex items-center gap-4 text-[9px] font-medium uppercase tracking-[0.2em] text-[#777267]">
+          {/* Top editorial masthead (always clear above the gallery stage) */}
+          <div className="relative z-10 mx-auto w-full max-w-[1360px] shrink-0">
+            <div className="mb-2.5 flex items-center gap-3 text-[9px] font-medium uppercase tracking-[0.2em] text-[#777267] sm:mb-4 sm:gap-4">
               <span className="whitespace-nowrap">A glimpse into Grace Suites</span>
               <span aria-hidden="true" className="h-px flex-1 bg-[#363025]/20" />
               <span className="hidden whitespace-nowrap sm:inline">THE GALLERY · KANPUR</span>
             </div>
 
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-4">
               <div>
                 <p className="text-[9px] font-medium uppercase tracking-[0.22em] text-[#A88A56]">
                   Spaces to pause. Moments to remember.
                 </p>
                 <h2
                   id="gallery-title"
-                  className="mt-2 font-heading text-4xl font-normal leading-[0.94] tracking-[-0.04em] sm:text-6xl"
+                  className="mt-1.5 font-heading text-3xl font-normal leading-[0.94] tracking-[-0.04em] sm:mt-2 sm:text-6xl"
                 >
                   The feeling of <em className="font-normal text-[#A88A56]">Grace.</em>
                 </h2>
@@ -263,16 +254,32 @@ export function GraceGallerySection() {
             </div>
           </div>
 
+          {/* Dedicated unobstructed silk banners stage */}
+          <div className="relative z-10 mx-auto aspect-square max-h-[48svh] w-full shrink-0 sm:aspect-[16/10] sm:max-h-[52svh] lg:aspect-auto lg:min-h-[180px] lg:max-h-none lg:flex-1">
+            {shouldMount && (
+              <GallerySilkScene3D
+                stateRef={silkStateRef}
+                active={isActive}
+                images={images}
+                onUnsupported={() => setWebglFailed(true)}
+              />
+            )}
+          </div>
+
           {/* Bottom silk caption & interactive space pills */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1360px] flex-wrap items-end justify-between gap-6 border-t border-[#363025]/15 pt-5">
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#A88A56]">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1360px] shrink-0 flex-wrap items-end justify-between gap-3 border-t border-[#363025]/15 pt-3.5 sm:gap-6 sm:pt-5">
+            <div className="min-w-0 w-full sm:w-auto">
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#A88A56] sm:text-[10px]">
                 {currentItem.number} / 04 · Hover banners to ripple
               </span>
-              <p className="mt-1 font-heading text-2xl text-[#29271F] sm:text-3xl">
+              <p className="mt-0.5 font-heading text-xl text-[#29271F] sm:mt-1 sm:text-3xl">
                 {currentItem.title}
               </p>
-              <div className="mt-3 flex flex-wrap gap-2" role="tablist" aria-label="Gallery spaces">
+              <div
+                className="mt-2.5 grid grid-cols-2 gap-1.5 sm:mt-3 sm:flex sm:flex-wrap sm:gap-2"
+                role="tablist"
+                aria-label="Gallery spaces"
+              >
                 {galleryItems.map((item, idx) => {
                   const isCurrent = activeIndex === idx;
                   return (
@@ -282,10 +289,10 @@ export function GraceGallerySection() {
                       role="tab"
                       aria-selected={isCurrent}
                       onClick={() => selectBanner(idx)}
-                      className={`border px-3 py-1 font-mono text-[9px] uppercase tracking-[0.18em] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#A88A56] ${
+                      className={`truncate border px-2.5 py-1.5 text-left font-mono text-[9px] uppercase tracking-[0.12em] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#A88A56] sm:px-3 sm:py-1 sm:text-center sm:tracking-[0.18em] ${
                         isCurrent
                           ? 'border-[#A88A56] bg-[#29271F] text-[#F5F2EB]'
-                          : 'border-[#363025]/25 bg-[#F5F2EB]/80 text-[#716D63] hover:border-[#A88A56] hover:text-[#29271F]'
+                          : 'border-[#363025]/25 bg-[#F5F2EB] text-[#716D63] hover:border-[#A88A56] hover:text-[#29271F]'
                       }`}
                     >
                       {item.number} · {item.title}
@@ -295,11 +302,13 @@ export function GraceGallerySection() {
               </div>
             </div>
 
-            <div className="flex flex-col items-start gap-2 sm:items-end">
-              <p className="text-[11px] text-[#777267]">A closer look at the details of your stay.</p>
+            <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:flex-col sm:items-end sm:gap-2">
+              <p className="hidden text-[11px] text-[#777267] sm:block">
+                A closer look at the details of your stay.
+              </p>
               <Link
                 href="/gallery"
-                className="inline-flex items-center gap-4 border-b border-[#A88A56] pb-2 text-[10px] font-medium uppercase tracking-[0.16em] text-[#29271F] no-underline transition-colors hover:text-[#A88A56]"
+                className="inline-flex items-center gap-3 border-b border-[#A88A56] pb-1.5 text-[10px] font-medium uppercase tracking-[0.16em] text-[#29271F] no-underline transition-colors hover:text-[#A88A56] sm:gap-4 sm:pb-2"
               >
                 <span>Explore the gallery</span>
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />

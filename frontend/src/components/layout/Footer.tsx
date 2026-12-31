@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Crown } from 'lucide-react';
 import { Magnet } from '@/components/effects/Magnet';
+import { ParticleWordmark } from '@/components/effects/ParticleWordmark';
 import { ShinyText } from '@/components/effects/ShinyText';
 import { NAV_LINKS, SITE_CONFIG } from '@/lib/constants';
 
@@ -46,19 +47,7 @@ export function Footer() {
         <span>© {new Date().getFullYear()} {SITE_CONFIG.name}. All rights reserved.</span>
         <span>A MVR hospitality experience</span>
       </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mx-auto mt-6 max-w-[1300px] select-none overflow-hidden text-center"
-      >
-        <p className="m-0 -mb-[0.12em] whitespace-nowrap font-heading text-[clamp(48px,14.2vw,206px)] font-normal leading-[0.84] tracking-[-0.025em] text-[#F4F0E8]/[0.13]">
-          Grace Su
-          <span className="relative inline-block">
-            ı
-            <span className="absolute left-1/2 top-[0.12em] size-[0.14em] -translate-x-1/2 bg-[#C6A15B]" />
-          </span>
-          tes
-        </p>
-      </div>
+      <ParticleWordmark />
     </footer>
   );
 }

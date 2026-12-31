@@ -131,17 +131,7 @@ export function GallerySilkScene3D({
     const loader = new THREE.TextureLoader();
 
     const silkGeo = new THREE.PlaneGeometry(2.55, 3.25, 20, 26);
-    const rodGeo = new THREE.CylinderGeometry(0.025, 0.025, 2.75, 16);
-    const brassMat = new THREE.MeshBasicMaterial({ color: 0xa88a56 });
-    disposables.push(silkGeo, rodGeo, brassMat);
-
-    // Top horizontal gallery rail
-    const railGeo = new THREE.CylinderGeometry(0.015, 0.015, 16, 12);
-    const rail = new THREE.Mesh(railGeo, brassMat);
-    rail.rotation.z = Math.PI / 2;
-    rail.position.y = 3.2;
-    scene.add(rail);
-    disposables.push(railGeo);
+    disposables.push(silkGeo);
 
     const banners = SILK_POSITIONS.map((pos, index) => {
       const group = new THREE.Group();
@@ -187,37 +177,39 @@ export function GallerySilkScene3D({
       const clothMesh = new THREE.Mesh(silkGeo, shaderMat);
       group.add(clothMesh);
 
-      const rod = new THREE.Mesh(rodGeo, brassMat);
-      rod.rotation.z = Math.PI / 2;
-      rod.position.y = 1.66;
-      group.add(rod);
-
-      // Hang cord cleanly from top rail (world y = 3.2) down to top brass rod (local y = 1.66)
-      const cordLen = Math.max(0.25, 3.2 - pos.y - 1.66);
-      const cordGeo = new THREE.CylinderGeometry(0.008, 0.008, cordLen, 8);
-      const cord = new THREE.Mesh(cordGeo, brassMat);
-      cord.position.y = 1.66 + cordLen / 2;
-      group.add(cord);
-
       scene.add(group);
-      disposables.push(shaderMat, cordGeo);
+      disposables.push(shaderMat);
 
       return { group, clothMesh, uniforms, index };
     });
 
+    let baseCamZ = 6.2;
+    let isCompactViewport = false;
+    let hasInitializedCamera = false;
+
     const updateSize = () => {
-      const width = host.clientWidth || window.innerWidth;
-      const height = host.clientHeight || window.innerHeight;
+      const width = host.clientWidth || 1;
+      const height = host.clientHeight || 1;
       renderer.setSize(width, height);
-      camera.aspect = width / Math.max(height, 1);
-      camera.setViewOffset(
-        width,
-        height,
-        0,
-        width >= 768 ? height * 0.04 : height * 0.14,
-        width,
-        height,
-      );
+      const aspect = width / Math.max(height, 1);
+      camera.aspect = aspect;
+      isCompactViewport = aspect < 1.15;
+      // Fit full banner height + breathing room for silk sway inside the dedicated stage
+      const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const fitHeight = 3.95 / (2 * tanHalfFov);
+      const fitSingleWidth = 2.95 / (2 * tanHalfFov * aspect);
+      baseCamZ = Math.max(fitHeight, fitSingleWidth);
+      const state = stateRef.current;
+      const initialX = isCompactViewport
+        ? SILK_POSITIONS[state.activeIndex]?.x ?? 0
+        : state.camX;
+      if (!hasInitializedCamera) {
+        hasInitializedCamera = true;
+        camera.position.x = initialX;
+      }
+      camera.position.z = baseCamZ + (state.camZ - 9.8) * 0.5;
+      camera.lookAt(camera.position.x * (isCompactViewport ? 1 : 0.85), 0, 0);
+      camera.clearViewOffset();
       camera.updateProjectionMatrix();
     };
 
@@ -253,9 +245,15 @@ export function GallerySilkScene3D({
       const t = (now - startTime) * 0.001;
       const state = stateRef.current;
 
-      camera.position.x += (state.camX - camera.position.x) * 0.22;
-      camera.position.z += (state.camZ - camera.position.z) * 0.22;
-      camera.lookAt(camera.position.x * 0.85, 0, 0);
+      const targetX = isCompactViewport
+        ? SILK_POSITIONS[state.activeIndex]?.x ?? 0
+        : state.camX;
+      const zParallax = (state.camZ - 9.8) * 0.5;
+      const targetZ = baseCamZ + zParallax;
+
+      camera.position.x += (targetX - camera.position.x) * 0.18;
+      camera.position.z += (targetZ - camera.position.z) * 0.18;
+      camera.lookAt(camera.position.x * (isCompactViewport ? 1 : 0.85), 0, 0);
 
       rippleImpulse *= 0.94;
       if (pointerDirty) {

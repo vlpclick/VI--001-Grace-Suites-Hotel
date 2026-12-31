@@ -17,8 +17,8 @@ interface ComfortShuttersScene3DProps {
 const SLAT_COUNT = 9;
 const PANEL_W = 5.4;
 const PANEL_H = 3.9;
-const SLAT_GAP = 0.04;
-const SLAT_W = (PANEL_W - SLAT_GAP * (SLAT_COUNT - 1)) / SLAT_COUNT;
+const SLAT_GAP = 0;
+const SLAT_W = PANEL_W / SLAT_COUNT;
 
 function smoothstep(t: number): number {
   const c = Math.max(0, Math.min(1, t));
@@ -122,20 +122,15 @@ export function ComfortShuttersScene3D({
     const shutterAssembly = new THREE.Group();
     scene.add(shutterAssembly);
 
-    // Outer antique brass bezel
-    const outerBoxGeo = new THREE.BoxGeometry(PANEL_W + 0.34, PANEL_H + 0.34, 0.16);
-    const outerFrameGeo = new THREE.EdgesGeometry(outerBoxGeo);
-    outerBoxGeo.dispose();
-    const outerFrameMat = new THREE.LineBasicMaterial({
-      color: 0x94733b,
-      transparent: true,
-      opacity: 0.7,
-    });
-    shutterAssembly.add(new THREE.LineSegments(outerFrameGeo, outerFrameMat));
-    disposables.push(outerFrameGeo, outerFrameMat);
+    // Seamless full-bleed plane shown when resting on a photo so no slat seams appear
+    const flatGeo = new THREE.PlaneGeometry(PANEL_W, PANEL_H);
+    const flatMat = new THREE.MeshBasicMaterial({ color: 0xe6dfd2 });
+    const flatMesh = new THREE.Mesh(flatGeo, flatMat);
+    shutterAssembly.add(flatMesh);
+    disposables.push(flatGeo, flatMat);
 
-    // Brass slat core body material
-    const coreGeo = new THREE.BoxGeometry(SLAT_W * 0.98, PANEL_H, 0.045);
+    // Brass slat core body material (visible on the turning edge of each louver)
+    const coreGeo = new THREE.BoxGeometry(SLAT_W * 0.96, PANEL_H, 0.045);
     const coreMat = new THREE.MeshStandardMaterial({
       color: 0xc6a15b,
       metalness: 0.65,
@@ -180,18 +175,17 @@ export function ComfortShuttersScene3D({
     scene.add(dirLight);
 
     const updateSize = () => {
-      const width = host.clientWidth || window.innerWidth;
-      const height = host.clientHeight || window.innerHeight;
+      const width = host.clientWidth || 1;
+      const height = host.clientHeight || 1;
       renderer.setSize(width, height);
-      camera.aspect = width / Math.max(height, 1);
-      camera.setViewOffset(
-        width,
-        height,
-        width >= 1024 ? -width * 0.21 : 0,
-        width >= 1024 ? 0 : height * 0.22,
-        width,
-        height,
-      );
+      const aspect = width / Math.max(height, 1);
+      camera.aspect = aspect;
+      // Fit the rotating shutter panel tightly inside its stage with minimal margin
+      const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+      const fitHeight = (PANEL_H * 1.05) / (2 * tanHalfFov);
+      const fitWidth = (PANEL_W * 1.04) / (2 * tanHalfFov * aspect);
+      camera.position.z = Math.max(fitHeight, fitWidth);
+      camera.clearViewOffset();
       camera.updateProjectionMatrix();
     };
 
@@ -207,7 +201,7 @@ export function ComfortShuttersScene3D({
     };
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
-    let currentProgress = 0;
+    let currentProgress = stateRef.current.shutterProgress;
     let rafId = 0;
 
     const applyTexture = (mat: THREE.MeshBasicMaterial, tex: THREE.Texture | null) => {
@@ -225,26 +219,46 @@ export function ComfortShuttersScene3D({
       const targetP = stateRef.current.shutterProgress;
       currentProgress += (targetP - currentProgress) * 0.24;
 
-      shutterAssembly.rotation.y = mouseX * 0.14;
-      shutterAssembly.rotation.x = -mouseY * 0.08;
+      shutterAssembly.rotation.y = mouseX * 0.08;
+      shutterAssembly.rotation.x = -mouseY * 0.05;
 
-      const inSecondFlip = currentProgress > 1;
-      const phase = inSecondFlip ? currentProgress - 1 : currentProgress;
+      // Show a seamless single plane at rest (0, 1, 2); reveal 3D louvers while flipping
+      const restIndex =
+        currentProgress <= 0.015
+          ? 0
+          : currentProgress >= 0.985 && currentProgress <= 1.015
+            ? 1
+            : currentProgress >= 1.985
+              ? 2
+              : -1;
 
-      slats.forEach((slat) => {
-        const delay = (slat.index / Math.max(SLAT_COUNT - 1, 1)) * 0.34;
-        const localT = smoothstep((phase - delay) / 0.66);
+      if (restIndex !== -1) {
+        flatMesh.visible = true;
+        applyTexture(flatMat, loadedTextures[restIndex] ?? loadedTextures[0]);
+        slats.forEach((slat) => {
+          slat.slatGroup.visible = false;
+        });
+      } else {
+        flatMesh.visible = false;
+        const inSecondFlip = currentProgress > 1;
+        const phase = inSecondFlip ? currentProgress - 1 : currentProgress;
 
-        if (!inSecondFlip) {
-          applyTexture(slat.frontMat, loadedTextures[0]);
-          applyTexture(slat.backMat, loadedTextures[1] ?? loadedTextures[0]);
-          slat.slatGroup.rotation.y = localT * Math.PI;
-        } else {
-          applyTexture(slat.frontMat, loadedTextures[2] ?? loadedTextures[0]);
-          applyTexture(slat.backMat, loadedTextures[1] ?? loadedTextures[0]);
-          slat.slatGroup.rotation.y = Math.PI + localT * Math.PI;
-        }
-      });
+        slats.forEach((slat) => {
+          slat.slatGroup.visible = true;
+          const delay = (slat.index / Math.max(SLAT_COUNT - 1, 1)) * 0.34;
+          const localT = smoothstep((phase - delay) / 0.66);
+
+          if (!inSecondFlip) {
+            applyTexture(slat.frontMat, loadedTextures[0]);
+            applyTexture(slat.backMat, loadedTextures[1] ?? loadedTextures[0]);
+            slat.slatGroup.rotation.y = localT * Math.PI;
+          } else {
+            applyTexture(slat.frontMat, loadedTextures[2] ?? loadedTextures[0]);
+            applyTexture(slat.backMat, loadedTextures[1] ?? loadedTextures[0]);
+            slat.slatGroup.rotation.y = Math.PI + localT * Math.PI;
+          }
+        });
+      }
 
       renderer.render(scene, camera);
     };

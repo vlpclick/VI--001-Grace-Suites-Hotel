@@ -141,7 +141,7 @@ export function TestimonialsSection() {
           ease: 'power3.out',
           scrollTrigger: {
             trigger: track,
-            start: 'top 78%',
+            start: 'top 30%',
             once: true,
           },
         });

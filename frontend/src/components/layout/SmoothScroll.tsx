@@ -37,6 +37,7 @@ export function SmoothScroll() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
     const lenis = new Lenis({
       lerp: 0.1,
       wheelMultiplier: 1,
@@ -56,13 +57,41 @@ export function SmoothScroll() {
     gsap.ticker.add(updateLenis);
     gsap.ticker.lagSmoothing(0);
 
+    let refreshTimer = 0;
+    const scheduleRefresh = (delay = 120) => {
+      window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, delay);
+    };
+
     const refresh = () => ScrollTrigger.refresh();
     const rafRefresh = requestAnimationFrame(refresh);
+    const settleTimer = window.setTimeout(refresh, 300);
     window.addEventListener('load', refresh);
     document.fonts?.ready.then(refresh).catch(() => {});
 
+    // Keep all ScrollTrigger start/end offsets accurate when sections settle or accordions toggle
+    const mainEl = document.querySelector('main');
+    let lastMainHeight = mainEl?.getBoundingClientRect().height ?? 0;
+    const resizeObserver = mainEl
+      ? new ResizeObserver((entries) => {
+          const nextHeight = entries[0]?.contentRect.height ?? 0;
+          if (Math.abs(nextHeight - lastMainHeight) >= 24) {
+            lastMainHeight = nextHeight;
+            scheduleRefresh(120);
+          }
+        })
+      : null;
+    if (mainEl && resizeObserver) {
+      resizeObserver.observe(mainEl);
+    }
+
     return () => {
       cancelAnimationFrame(rafRefresh);
+      window.clearTimeout(settleTimer);
+      window.clearTimeout(refreshTimer);
+      resizeObserver?.disconnect();
       window.removeEventListener('load', refresh);
       gsap.ticker.remove(updateLenis);
       unsubscribe();

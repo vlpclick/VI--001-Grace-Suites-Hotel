@@ -163,39 +163,32 @@ export function ComfortSection() {
     >
       <div ref={trackRef} className="relative h-[170svh] md:h-[220svh]">
         <div
-          className="sticky top-0 flex h-[100svh] items-center overflow-hidden px-6 sm:px-12 lg:px-[8vw]"
+          className="sticky top-0 flex h-[100svh] items-center overflow-hidden px-4 pt-14 pb-4 sm:px-10 sm:py-12 lg:px-[8vw]"
           style={{
             background:
               'radial-gradient(ellipse 60% 60% at 72% 50%, rgba(198,161,91,0.12), transparent 72%), #F4F0E8',
           }}
         >
-          {shouldMount && (
-            <ComfortShuttersScene3D
-              stateRef={shutterStateRef}
-              active={isActive}
-              images={comfortImages}
-              onUnsupported={() => setWebglFailed(true)}
-            />
-          )}
-
-          <div className="relative z-10 mx-auto grid w-full max-w-[1320px] items-end gap-8 lg:grid-cols-12 lg:items-center">
-            <div className="comfort-copy max-w-xl max-lg:mt-auto max-lg:pb-6 lg:col-span-6">
+          <div className="relative z-10 mx-auto flex h-full w-full max-w-[1320px] flex-col justify-center gap-4 sm:gap-6 lg:grid lg:h-auto lg:grid-cols-12 lg:items-center lg:gap-10">
+            {/* Heading copy: stays strictly above the shutter stage on mobile and left on desktop */}
+            <div className="comfort-copy max-w-xl shrink-0 lg:col-span-6 lg:col-start-1 lg:row-start-1">
               <p className="section-eyebrow text-[9px] uppercase tracking-[0.28em] text-[#94733B]">
                 The art of comfort
               </p>
               <h2
                 id="comfort-title"
-                className="mt-4 font-heading text-4xl font-normal leading-[0.98] tracking-tight sm:text-5xl lg:text-6xl"
+                className="mt-2 font-heading text-3xl font-normal leading-[0.98] tracking-tight sm:mt-4 sm:text-5xl lg:text-6xl"
               >
                 <BlurText text="Made for the moments" />{' '}
                 <em className="font-normal text-[#94733B]">in between.</em>
               </h2>
-              <p className="mt-4 max-w-lg text-xs leading-7 text-[#57534B] sm:text-[13px] sm:leading-8">
+              <p className="mt-2 max-w-lg text-xs leading-5 text-[#57534B] sm:mt-4 sm:text-[13px] sm:leading-8">
                 A good stay is more than a place to sleep. It is room to slow down, thoughtful
                 details, and the ease of feeling looked after.
               </p>
 
-              <div className="relative mt-6 pl-4">
+              {/* Desktop inline moments list */}
+              <div className="relative mt-6 hidden pl-4 lg:block">
                 <span
                   aria-hidden="true"
                   className="absolute bottom-0 left-0 top-0 w-px bg-[#080808]/12"
@@ -206,7 +199,7 @@ export function ComfortSection() {
                   className="comfort-progress-fill absolute bottom-0 left-0 top-0 w-px origin-top bg-[#94733B]"
                   style={{ transform: 'scaleY(0)' }}
                 />
-                <ul className="comfort-list grid list-none gap-0 border-b border-[#080808]/15 bg-[#F4F0E8]/92 p-0">
+                <ul className="comfort-list grid list-none gap-0 border-b border-[#080808]/15 p-0">
                   {COMFORT_MOMENTS.map((item, idx) => {
                     const isSelected = activeComfort === idx;
                     return (
@@ -218,7 +211,7 @@ export function ComfortSection() {
                           className="group w-full py-3.5 text-left transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#94733B]"
                         >
                           <div className="flex items-center justify-between gap-4">
-                            <span className="flex items-center gap-4 font-heading text-base text-[#34312C] transition-colors group-hover:text-[#080808] sm:text-lg">
+                            <span className="flex items-center gap-4 font-heading text-lg text-[#34312C] transition-colors group-hover:text-[#080808]">
                               <span
                                 className={`font-sans text-[8px] tracking-[0.15em] transition-colors ${
                                   isSelected
@@ -254,14 +247,72 @@ export function ComfortSection() {
               </div>
             </div>
 
-            <div className="hidden lg:col-span-6 lg:flex lg:justify-end">
-              <div className="mt-[28rem] inline-flex items-center gap-3 border border-[#94733B]/35 bg-[#F4F0E8]/95 px-4 py-2 text-[9px] uppercase tracking-[0.22em] text-[#57534B]">
+            {/* Dedicated unobstructed 3D rotating shutter stage */}
+            <div className="-mx-4 flex shrink-0 flex-col items-center justify-center sm:mx-0 lg:col-span-6 lg:col-start-7 lg:row-start-1">
+              <div className="relative aspect-[1.38/1] max-h-[42svh] w-full sm:max-w-[600px] lg:aspect-auto lg:h-[460px] lg:max-h-none lg:max-w-none">
+                {shouldMount && (
+                  <ComfortShuttersScene3D
+                    stateRef={shutterStateRef}
+                    active={isActive}
+                    images={comfortImages}
+                    onUnsupported={() => setWebglFailed(true)}
+                  />
+                )}
+              </div>
+              <div className="mt-2 hidden items-center gap-3 border border-[#94733B]/35 bg-[#F4F0E8] px-4 py-2 text-[9px] uppercase tracking-[0.22em] text-[#57534B] lg:inline-flex">
                 <span className="font-mono text-[#94733B]">
                   {COMFORT_MOMENTS[activeComfort].index} / 03
                 </span>
                 <span>·</span>
                 <span>{COMFORT_MOMENTS[activeComfort].title}</span>
               </div>
+            </div>
+
+            {/* Mobile & tablet moments list seated cleanly beneath the shutter stage */}
+            <div className="shrink-0 bg-[#F4F0E8] lg:hidden">
+              <ul className="comfort-list grid list-none gap-0 border-b border-[#080808]/15 p-0">
+                {COMFORT_MOMENTS.map((item, idx) => {
+                  const isSelected = activeComfort === idx;
+                  return (
+                    <li key={item.index} className="border-t border-[#080808]/15">
+                      <button
+                        type="button"
+                        onClick={() => selectComfort(idx)}
+                        aria-pressed={isSelected}
+                        className="group w-full py-2.5 text-left transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#94733B]"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="flex items-center gap-3 font-heading text-base text-[#34312C] transition-colors group-hover:text-[#080808]">
+                            <span
+                              className={`font-sans text-[8px] tracking-[0.15em] transition-colors ${
+                                isSelected
+                                  ? 'font-semibold text-[#94733B]'
+                                  : 'text-[#94733B]/70'
+                              }`}
+                            >
+                              {item.index}
+                            </span>
+                            {item.title}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className={`h-px shrink-0 bg-[#C6A15B] transition-all duration-500 ${
+                              isSelected ? 'w-7 opacity-100' : 'w-0 opacity-0'
+                            }`}
+                          />
+                        </div>
+                        <p
+                          className={`overflow-hidden pl-6 text-xs leading-5 text-[#57534B] transition-all duration-500 ${
+                            isSelected ? 'mt-1 max-h-16 opacity-100' : 'max-h-0 opacity-0'
+                          }`}
+                        >
+                          {item.note}
+                        </p>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
         </div>

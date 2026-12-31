@@ -25,8 +25,8 @@ const TONE_HEX: Record<SurfaceTone, string> = {
 export function useNearViewport(
   ref: RefObject<HTMLElement | null>,
   {
-    mountMargin = '1200px 0px',
-    activeMargin = '250px 0px',
+    mountMargin = '800px 0px',
+    activeMargin = '0px 0px',
     disabled = false,
   }: { mountMargin?: string; activeMargin?: string; disabled?: boolean } = {},
 ) {

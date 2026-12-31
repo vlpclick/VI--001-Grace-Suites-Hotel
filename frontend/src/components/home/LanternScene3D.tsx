@@ -174,6 +174,12 @@ export function LanternScene3D({ stateRef, active }: LanternScene3DProps) {
     const startTime = performance.now();
     let rafId = 0;
 
+    // Snap camera immediately to initial scroll state so lanterns don't fly in on mount
+    const initState = stateRef.current;
+    const initFarScale = initState.z > 12 ? Math.max(1, 1.1 / camera.aspect) : 1;
+    camera.position.x = initState.x;
+    camera.position.z = initState.z * (1 + (initFarScale - 1) * ((initState.z - 12) / 22));
+
     const renderFrame = (now: number) => {
       rafId = requestAnimationFrame(renderFrame);
       if (!activeRef.current) return;

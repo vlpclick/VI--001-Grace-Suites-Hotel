@@ -222,7 +222,7 @@ export function ExperienceTwilightScene3D({
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
 
     const startTime = performance.now();
-    let currentTwilight = 0;
+    let currentTwilight = stateRef.current.twilight;
     let rafId = 0;
 
     const renderFrame = (now: number) => {
