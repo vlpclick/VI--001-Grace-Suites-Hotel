@@ -1,4 +1,5 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { invalidateAuthSessionCache } from '../middlewares/auth.middleware';
 import { getDatabasePool } from '../config/database';
 import { env } from '../config/env';
 import { ROLES, type UserRole } from '../constants/roles';
@@ -262,6 +263,7 @@ export const authService = {
          AND ($2::boolean OR id = $3)`,
       [userId, allDevices, sessionId],
     );
+    invalidateAuthSessionCache(allDevices ? { userId } : { sessionId });
   },
 
   async forgotPassword(email: string): Promise<void> {
@@ -293,6 +295,7 @@ export const authService = {
        WHERE "userId" = $1 AND "revokedAt" IS NULL`,
       [userId],
     );
+    invalidateAuthSessionCache({ userId });
   },
 
   async verifyEmail(token: string): Promise<void> {

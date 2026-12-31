@@ -23,11 +23,43 @@ function normalizeRole(value: unknown): UserRole | null {
   return null;
 }
 
+const SESSION_CACHE_TTL_MS = 15_000;
+const MAX_SESSION_CACHE_SIZE = 500;
+const authSessionCache = new Map<
+  string,
+  { user: { id: string; email: string; role: UserRole; sessionId: string }; expiresAt: number }
+>();
+
+/** Immediately evicts cached auth sessions on logout or password reset. */
+export function invalidateAuthSessionCache(target: { sessionId?: string; userId?: string }): void {
+  if (target.sessionId) {
+    for (const [key, entry] of authSessionCache) {
+      if (entry.user.sessionId === target.sessionId) {
+        authSessionCache.delete(key);
+      }
+    }
+  }
+  if (target.userId) {
+    for (const [key, entry] of authSessionCache) {
+      if (entry.user.id === target.userId) {
+        authSessionCache.delete(key);
+      }
+    }
+  }
+}
+
 async function lookupDbUser(
   email: string,
   id: string,
   sessionId: string,
 ): Promise<{ id: string; email: string; role: UserRole; sessionId: string } | null> {
+  const cacheKey = `${sessionId}:${id}`;
+  const now = Date.now();
+  const cached = authSessionCache.get(cacheKey);
+  if (cached && cached.expiresAt > now && cached.user.email === email) {
+    return cached.user;
+  }
+
   const pool = getDatabasePool();
   const result = await pool.query<{ id: string; email: string; role: string; sessionId: string }>(
     `SELECT u.id, u.email, u.role, s.id AS "sessionId"
@@ -43,13 +75,25 @@ async function lookupDbUser(
   );
 
   const row = result.rows[0];
-  if (!row) return null;
-  return {
+  if (!row) {
+    authSessionCache.delete(cacheKey);
+    return null;
+  }
+
+  const user = {
     id: row.id,
     email: row.email.toLowerCase(),
     role: normalizeRole(row.role) ?? ROLES.GUEST,
     sessionId: row.sessionId,
   };
+
+  authSessionCache.set(cacheKey, { user, expiresAt: now + SESSION_CACHE_TTL_MS });
+  if (authSessionCache.size > MAX_SESSION_CACHE_SIZE) {
+    const oldestKey = authSessionCache.keys().next().value;
+    if (oldestKey) authSessionCache.delete(oldestKey);
+  }
+
+  return user;
 }
 
 export async function authenticate(
